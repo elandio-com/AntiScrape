@@ -209,8 +209,8 @@ function getBaseUrl() {
   const origin = window.location.origin;
   const pathname = window.location.pathname;
 
-  // Remove index.html or success.html from path if present
-  const basePath = pathname.replace(/\/(index|success)\.html$/, '');
+  // Remove index.html, success.html, index, or success from path if present
+  const basePath = pathname.replace(/\/(index|success)(\.html)?\/?$/, '');
 
   return origin + basePath;
 }
