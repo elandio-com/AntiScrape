@@ -1,0 +1,31 @@
+# Node modules
+node_modules/
+
+# Local environment variables (never commit secrets)
+.dev.vars
+.env
+*.env
+
+# Wrangler local build/cache
+.wrangler/
+dist/
+.tmp/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.md
+
+# Logs
+*.log
+
+# Optional: ignore schema if you don’t want it versioned
+# schema.sql
+
+# Optional: ignore deployment docs if you don't want them in repo
+# DEPLOYMENT.md
+
+# Optional: ignore function build outputs if they get generated
+# functions/.build/

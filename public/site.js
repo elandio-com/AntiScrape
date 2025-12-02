@@ -1,4 +1,4 @@
-const CAPTCHA_REQUIRED = true; // Set to true to require CAPTCHA
+const CAPTCHA_REQUIRED = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1'); // Disable on localhost
 let turnstileToken = null;
 
 // Global callback for Turnstile
@@ -33,302 +33,385 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // --- Index Page Logic ---
-    const emailForm = document.getElementById('emailForm');
-    if (emailForm) {
-        // Accordion Functionality
-        document.querySelectorAll('.faq-toggle').forEach(button => {
-            button.addEventListener('click', () => {
-                const content = button.nextElementSibling;
-                const icon = button.querySelector('.faq-icon');
-                const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+    // --- Accordion Logic (Shared) ---
+    document.querySelectorAll('.faq-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('.faq-icon');
+            const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
 
-                // Close all other FAQs
-                document.querySelectorAll('.faq-content').forEach(item => {
-                    if (item !== content) {
-                        item.style.maxHeight = '0px';
-                        item.previousElementSibling.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
-                    }
-                });
-
-                // Toggle current FAQ
-                if (isOpen) {
-                    content.style.maxHeight = '0px';
-                    icon.style.transform = 'rotate(0deg)';
-                } else {
-                    content.style.maxHeight = content.scrollHeight + 'px';
-                    icon.style.transform = 'rotate(180deg)';
+            document.querySelectorAll('.faq-content').forEach(item => {
+                if (item !== content) {
+                    item.style.maxHeight = '0px';
+                    item.previousElementSibling.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
                 }
             });
+
+            if (isOpen) {
+                content.style.maxHeight = '0px';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+            }
         });
+    });
 
-        // Form Submission
-        const emailInput = document.getElementById('emailInput');
-        const emailError = document.getElementById('emailError');
+    // --- Generator Logic (Email & Phone) ---
+    const generatorForm = document.getElementById('generatorForm');
+    if (generatorForm) {
+        const inputField = document.getElementById('inputField');
+        const errorMsg = document.getElementById('errorMsg');
         const loadingIndicator = document.getElementById('loadingIndicator');
+        const type = generatorForm.dataset.type; // 'email' or 'phone'
 
-        emailForm.addEventListener('submit', async (e) => {
+        // Phone specific toggles
+        let phoneMode = 'phone'; // 'phone', 'whatsapp', 'telegram'
+        if (type === 'phone') {
+            const inputLabel = document.getElementById('inputLabel');
+            const inputField = document.getElementById('inputField');
+
+            document.querySelectorAll('.phone-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Reset all
+                    document.querySelectorAll('.phone-mode-btn').forEach(b => {
+                        b.classList.remove('bg-brand', 'text-white', 'border-brand');
+                        b.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+                    });
+                    // Set active
+                    btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+                    btn.classList.add('bg-brand', 'text-white', 'border-brand');
+                    phoneMode = btn.dataset.mode;
+
+                    // Update label and placeholder
+                    if (phoneMode === 'whatsapp') {
+                        inputLabel.textContent = 'WhatsApp Number';
+                    } else if (phoneMode === 'telegram') {
+                        inputLabel.textContent = 'Telegram Number';
+                    } else {
+                        inputLabel.textContent = 'Phone Number';
+                    }
+                });
+            });
+        }
+
+        generatorForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const value = inputField.value.trim();
 
-            const email = emailInput.value.trim();
+            // Validation
+            let isValid = false;
+            if (type === 'email') {
+                isValid = isValidEmail(value);
+            } else {
+                isValid = value.length >= 7; // Basic phone validation
+            }
 
-            if (!isValidEmail(email)) {
-                emailError.classList.remove('hidden');
-                emailInput.classList.add('border-red-500');
+            if (!isValid) {
+                errorMsg.classList.remove('hidden');
+                inputField.classList.add('border-red-500');
                 return;
             }
 
-            emailError.classList.add('hidden');
-            emailInput.classList.remove('border-red-500');
+            errorMsg.classList.add('hidden');
+            inputField.classList.remove('border-red-500');
 
-            // CAPTCHA Validation (only if required)
             if (CAPTCHA_REQUIRED && !turnstileToken) {
-                showErrorModal('Please complete the CAPTCHA verification above before generating your protected link.');
+                showErrorModal('Please complete the CAPTCHA verification.');
                 return;
             }
 
             // Show loading
-            emailForm.classList.add('hidden');
+            generatorForm.classList.add('hidden');
             loadingIndicator.classList.remove('hidden');
 
             try {
-                const encryptedData = await encryptEmail(email);
-                sessionStorage.setItem('encryptedEmail', encryptedData);
-                sessionStorage.setItem('originalEmail', email);
-                window.location.href = 'success.html';
+                // 1. Encrypt server-side
+                const encryptResponse = await fetch('/api/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value })
+                });
+
+                if (!encryptResponse.ok) {
+                    const error = await encryptResponse.json();
+                    throw new Error(error.error || 'Encryption failed');
+                }
+
+                const { encryptedData } = await encryptResponse.json();
+
+                // 2. Create link
+                const finalType = type === 'phone' ? phoneMode : 'email';
+                const response = await fetch('/api/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ encryptedData, type: finalType })
+                });
+
+                if (!response.ok) throw new Error('API Error');
+                const { id } = await response.json();
+
+                // 3. Redirect to success
+                sessionStorage.setItem('shortId', id);
+                sessionStorage.setItem('originalValue', value);
+                sessionStorage.setItem('type', finalType);
+                window.location.href = '/success.html';
+
             } catch (error) {
                 showErrorModal('Error generating link: ' + error.message);
                 loadingIndicator.classList.add('hidden');
-                emailForm.classList.remove('hidden');
+                generatorForm.classList.remove('hidden');
             }
         });
 
-        emailInput.addEventListener('input', () => {
-            if (emailInput.value && !isValidEmail(emailInput.value)) {
-                emailError.classList.remove('hidden');
-                emailInput.classList.add('border-red-500');
+        // Real-time validation
+        inputField.addEventListener('input', () => {
+            const value = inputField.value.trim();
+            let isValid = false;
+            if (type === 'email') {
+                isValid = isValidEmail(value);
             } else {
-                emailError.classList.add('hidden');
-                emailInput.classList.remove('border-red-500');
+                isValid = value.length >= 7;
+            }
+
+            if (value && !isValid) {
+                errorMsg.classList.remove('hidden');
+                inputField.classList.add('border-red-500');
+            } else {
+                errorMsg.classList.add('hidden');
+                inputField.classList.remove('border-red-500');
             }
         });
     }
 
-    // --- Unlock Page Logic ---
-    const loadingSection = document.getElementById('loadingSection');
-    if (loadingSection) {
-        const captchaSection = document.getElementById('captchaSection');
-        const successSection = document.getElementById('successSection');
-        const errorSection = document.getElementById('errorSection');
-        const decryptedEmail = document.getElementById('decryptedEmail');
-        const errorMessage = document.getElementById('errorMessage');
-        const unlockBtn = document.getElementById('unlockBtn');
-        const copyEmailBtn = document.getElementById('copyEmailBtn');
-        let encryptedData = null;
-
-        function showError(message) {
-            errorMessage.textContent = message;
-            loadingSection.classList.add('hidden');
-            captchaSection.classList.add('hidden');
-            errorSection.classList.remove('hidden');
+    // --- Unlock Page Logic (/u/index.html) ---
+    const unlockPage = document.getElementById('unlockPage');
+    if (unlockPage) {
+        const pathParts = window.location.pathname.split('/');
+        // Handle both /u/abc12 and /u/?id=abc12 (fallback)
+        let shortId = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+        if (shortId === 'index.html' || shortId === 'u' || shortId === '') {
+            const urlParams = new URLSearchParams(window.location.search);
+            shortId = urlParams.get('id');
         }
 
-        async function unlockEmail() {
-            try {
-                captchaSection.classList.add('hidden');
-                loadingSection.classList.remove('hidden');
+        console.log('Unlock page - shortId:', shortId);
 
-                const email = await decryptEmail(encryptedData);
-
-                decryptedEmail.textContent = email;
-                loadingSection.classList.add('hidden');
-                successSection.classList.remove('hidden');
-
-            } catch (error) {
-                showError(error.message);
-            }
-        }
-
-        async function init() {
-            const queryString = window.location.search.substring(1);
-
-            if (!queryString) {
-                showError('No encrypted data found in the link.');
-                return;
-            }
-
-            encryptedData = queryString;
-
-            if (CAPTCHA_REQUIRED) {
-                loadingSection.classList.add('hidden');
-                captchaSection.classList.remove('hidden');
-            } else {
-                await unlockEmail();
-            }
-        }
-
-        if (unlockBtn) {
-            unlockBtn.addEventListener('click', async () => {
-                if (CAPTCHA_REQUIRED && !turnstileToken) {
-                    showErrorModal('Please complete the CAPTCHA verification above before unlocking the email.');
-                    return;
-                }
-                await unlockEmail();
-            });
-        }
-
-        if (copyEmailBtn) {
-            copyEmailBtn.addEventListener('click', async () => {
-                const email = decryptedEmail.textContent;
-                try {
-                    await navigator.clipboard.writeText(email);
-                    const originalText = copyEmailBtn.innerHTML;
-                    copyEmailBtn.innerHTML = `
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                        Copied!
-                    `;
-                    setTimeout(() => {
-                        copyEmailBtn.innerHTML = originalText;
-                    }, 2000);
-                } catch (error) {
-                    showErrorModal('Failed to copy email. Please copy manually: ' + email);
-                }
-            });
-        }
-
-        // Hide CAPTCHA container if not required
-        if (!CAPTCHA_REQUIRED) {
-            const container = document.getElementById('captchaContainer');
-            if (container) container.style.display = 'none';
-        }
-
-        // Initialize
-        init();
-    }
-
-    // --- Success Page Logic ---
-    const generatedLink = document.getElementById('generatedLink');
-    if (generatedLink) {
-        const encryptedData = sessionStorage.getItem('encryptedEmail');
-        const originalEmail = sessionStorage.getItem('originalEmail');
-
-        if (!encryptedData || !originalEmail) {
-            window.location.href = 'index.html';
+        if (!shortId) {
+            document.getElementById('captchaSection').classList.add('hidden');
+            document.getElementById('errorSection').classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = 'Invalid Link';
             return;
         }
 
-        const baseUrl = getBaseUrl();
-        const unlockUrl = `${baseUrl}/e/?${encryptedData}`;
-        const maskedEmailText = maskEmail(originalEmail);
-
-        generatedLink.textContent = unlockUrl;
-
-        const example1TextContent = `Find my email here: ${unlockUrl}`;
-        const example1HtmlContent = generateHtmlCode(unlockUrl);
-
-        document.getElementById('example1Text').textContent = example1TextContent;
-        document.getElementById('example1Html').textContent = example1HtmlContent;
-
-        const example2HtmlContent = generatePopupCode(unlockUrl, maskedEmailText);
-
-        document.getElementById('maskedEmail').textContent = maskedEmailText;
-        document.getElementById('example2Html').textContent = example2HtmlContent;
-
-        // Download functionality
-        const downloadBtn = document.getElementById('downloadBtn');
-        if (downloadBtn) {
-            downloadBtn.addEventListener('click', function () {
-                const fileContent = `MAIL HIDER - PROTECTED LINK
-================================
-
-Your Protected Link:
-${unlockUrl}
-
-Original Email: ${originalEmail}
-Masked Email: ${maskedEmailText}
-Generated: ${new Date().toLocaleString()}
-
-================================
-HOW TO USE THIS LINK
-================================
-
-1. SHARE THE LINK
-   Copy the protected link above and share it anywhere instead of your email address.
-   
-2. DIRECT LINK EXAMPLE
-   ${example1TextContent}
-
-3. HTML CODE EXAMPLE
-   ${example1HtmlContent}
-
-4. POPUP WINDOW EXAMPLE
-   ${example2HtmlContent}
-
-================================
-IMPORTANT NOTES
-================================
-
-• This link will always work as long as you keep this file
-• Bots and email scrapers cannot read the encrypted link
-• Your email is protected with 100% anonymity
-• No data is stored on any server - everything is client-side
-
-Generated by Mail Hider (mailhider.xyz)
-`;
-                const blob = new Blob([fileContent], { type: 'text/plain' });
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `mailhider-${originalEmail.split('@')[0]}-${Date.now()}.txt`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                window.URL.revokeObjectURL(url);
-
-                const originalText = this.innerHTML;
-                this.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Downloaded!
-                `;
-                setTimeout(() => {
-                    this.innerHTML = originalText;
-                }, 2000);
-            });
+        // Hide CAPTCHA if not required (localhost)
+        if (!CAPTCHA_REQUIRED) {
+            const captchaWidget = document.querySelector('.cf-turnstile');
+            if (captchaWidget) {
+                captchaWidget.style.display = 'none';
+            }
         }
 
-        // Copy functionality
-        const copyLinkBtn = document.getElementById('copyLinkBtn');
-        if (copyLinkBtn) {
-            copyLinkBtn.addEventListener('click', async function () {
-                await copyToClipboard(unlockUrl, this);
-            });
+        const unlockBtn = document.getElementById('unlockBtn');
+
+        unlockBtn.addEventListener('click', async () => {
+            console.log('Unlock button clicked, CAPTCHA_REQUIRED:', CAPTCHA_REQUIRED, 'turnstileToken:', turnstileToken);
+
+            if (CAPTCHA_REQUIRED && !turnstileToken) {
+                showErrorModal('Please complete the CAPTCHA verification.');
+                return;
+            }
+
+            document.getElementById('captchaSection').classList.add('hidden');
+            document.getElementById('loadingSection').classList.remove('hidden');
+
+            try {
+                // Decrypt server-side
+                console.log('Decrypting via API:', `/api/decrypt/${shortId}`);
+                const response = await fetch(`/api/decrypt/${shortId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to decrypt');
+                }
+
+                const { value, type } = await response.json();
+                console.log('Decrypted value:', value, 'Type:', type);
+
+                // Show Result
+                document.getElementById('loadingSection').classList.add('hidden');
+                const successSection = document.getElementById('successSection');
+                successSection.classList.remove('hidden');
+
+                const resultDisplay = document.getElementById('resultDisplay');
+                resultDisplay.textContent = value;
+
+                // Configure Action Button
+                const actionBtn = document.getElementById('actionBtn');
+                const actionIcon = document.getElementById('actionIcon');
+                const actionText = document.getElementById('actionText');
+
+                if (type === 'whatsapp') {
+                    actionText.textContent = 'Open WhatsApp';
+                    actionBtn.onclick = () => window.open(`https://wa.me/${value.replace(/\D/g, '')}`, '_blank');
+                } else if (type === 'telegram') {
+                    actionText.textContent = 'Open Telegram';
+                    actionBtn.onclick = () => window.open(`https://t.me/${value.replace(/\D/g, '')}`, '_blank');
+                } else {
+                    // Email or Phone (Copy mode)
+                    actionText.textContent = 'Copy to Clipboard';
+                    actionBtn.onclick = async () => {
+                        await navigator.clipboard.writeText(value);
+                        actionText.textContent = 'Copied!';
+                        setTimeout(() => actionText.textContent = 'Copy to Clipboard', 2000);
+                    };
+                }
+
+            } catch (error) {
+                console.error('Unlock error:', error);
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('errorSection').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = error.message;
+            }
+        });
+    }
+
+    // --- Success Page Logic (After Generation) ---
+    const successPage = document.getElementById('successPage');
+    if (successPage) {
+        const shortId = sessionStorage.getItem('shortId');
+        const originalValue = sessionStorage.getItem('originalValue');
+        const type = sessionStorage.getItem('type');
+
+        if (!shortId) {
+            window.location.href = '/';
+            return;
         }
 
-        document.querySelectorAll('.copy-btn').forEach(btn => {
-            btn.addEventListener('click', async function () {
-                const targetId = this.getAttribute('data-copy');
-                const text = document.getElementById(targetId).textContent;
-                await copyToClipboard(text, this);
+        const fullUrl = `${window.location.origin}/u/${shortId}`;
+        document.getElementById('generatedLink').textContent = fullUrl;
+
+        // Copy Link
+        document.getElementById('copyLinkBtn').addEventListener('click', async function () {
+            await navigator.clipboard.writeText(fullUrl);
+            const original = this.innerHTML;
+            this.textContent = 'Copied!';
+            setTimeout(() => this.innerHTML = original, 2000);
+        });
+
+        // Setup "Test Link" button
+        document.getElementById('testLinkBtn').href = `/u/${shortId}`;
+
+        // Generate masked value (e.g., k......@example.com or +1 555 *** ****) 
+        function maskValue(value, type) {
+            if (type === 'email') {
+                const [local, domain] = value.split('@');
+                return `${local[0]}......@${domain}`;
+            } else {
+                // Phone masking
+                const digits = value.replace(/\D/g, '');
+                if (digits.length > 6) {
+                    return value.substring(0, value.length - 6) + ' *** ****';
+                }
+                return '*** ****';
+            }
+        }
+
+        const maskedValue = maskValue(originalValue, type);
+        document.getElementById('maskedValue').textContent = maskedValue;
+        document.getElementById('typeLabel').textContent = type === 'email' ? 'Email' : 'Phone Number';
+
+        // Generate code examples
+        const plainCode = `Find my ${type === 'email' ? 'email' : 'contact'} here: ${fullUrl}`;
+        const htmlCode = `<a target="_blank" href="${fullUrl}">${fullUrl}</a>`;
+        const popupCode = `<a href="${fullUrl}" onclick="window.open('${fullUrl}','antiscrape','width=600,height=700,resizable=yes,scrollbars=yes'); return false;">${maskedValue}</a>`;
+
+        document.getElementById('plain-code-1').textContent = plainCode;
+        document.getElementById('html-code-1').textContent = htmlCode;
+        document.getElementById('popup-code').textContent = popupCode;
+
+        // Tab switching for Option 1
+        document.querySelectorAll('.code-tab-btn-1').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+
+                // Update buttons
+                document.querySelectorAll('.code-tab-btn-1').forEach(b => {
+                    b.classList.remove('border-brand', 'text-brand');
+                    b.classList.add('border-transparent', 'text-gray-600');
+                });
+                btn.classList.remove('border-transparent', 'text-gray-600');
+                btn.classList.add('border-brand', 'text-brand');
+
+                // Update content
+                document.querySelectorAll('.code-tab-content-1').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(`${tab}-tab-1`).classList.remove('hidden');
             });
         });
 
-        async function copyToClipboard(text, button) {
-            try {
-                await navigator.clipboard.writeText(text);
-                const originalText = button.innerHTML;
-                button.innerHTML = button.id === 'copyLinkBtn'
-                    ? `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> Copied!`
-                    : 'Copied! ✓';
-                setTimeout(() => {
-                    button.innerHTML = originalText;
-                }, 2000);
-            } catch (error) {
-                alert('Failed to copy. Please copy manually.');
-            }
-        }
+        // Copy code buttons
+        document.querySelectorAll('.copy-code-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const targetId = this.dataset.target;
+                const code = document.getElementById(targetId).textContent;
+                await navigator.clipboard.writeText(code);
+                const original = this.textContent;
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = original, 2000);
+            });
+        });
+
+        // Download button
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const content = `AntiScrape Protected Link
+Generated: ${new Date().toLocaleString()}
+
+Your Protected Link:
+${fullUrl}
+
+Original ${type === 'email' ? 'Email' : 'Phone Number'}:
+${originalValue}
+
+Code Examples:
+--------------
+
+1. Direct Link
+
+Plain Text:
+${plainCode}
+
+HTML:
+${htmlCode}
+
+2. Popup Window
+
+Masked ${type === 'email' ? 'Email' : 'Phone'}:
+${maskedValue}
+
+HTML with Popup:
+${popupCode}
+
+---
+Generated by AntiScrape (antiscrape.xyz)
+`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `antiscrape-link-${shortId}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
     }
 });
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}

@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Success - MailHider</title>
-  <link rel="icon" href="./favicon.png" type="image/png">
-  <link rel="icon" href="./favicon.svg" type="svg+xml">
+    <title>Link Generated - AntiScrape</title>
+    <meta name="robots" content="noindex, nofollow">
+
     <!-- TailwindCSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -16,6 +16,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
         rel="stylesheet">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="icon" href="/favicon.svg" type="svg+xml">
 
     <!-- Tailwind Config -->
     <script>
@@ -45,208 +47,187 @@
         h3 {
             font-family: 'Playfair Display', serif;
         }
-
-        .gradient-bg {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .code-block {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            word-break: break-all;
-            color: #334155;
-        }
     </style>
 </head>
 
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 flex flex-col min-h-screen">
 
-    <!-- Top Navigation -->
-    <nav class="bg-white border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-6 py-4">
-            <div class="flex items-center gap-3">
-              
-                 <a href="/" class="flex items-center gap-2">
-          <img src="./logo.svg" alt="Mail Hider" class="h-12">
-        </a>
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">AntiScrape</a>
+            <div class="flex gap-6">
+                <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">Mail Hider</a>
+                <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">Phone Hider</a>
+                <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-4xl mx-auto px-6 py-12">
-
-        <!-- Success Header -->
+    <div id="successPage" class="flex-grow max-w-4xl mx-auto px-6 py-12 w-full">
         <div class="text-center mb-10">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-2xl mb-4">
+            <div
+                class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2.5">
+                    stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
-            <h1 class="text-4xl font-bold text-gray-900 mb-3">Link Generated!</h1>
-            <p class="text-lg text-gray-600">Your email is now protected and ready to share</p>
+            <h1 class="text-4xl font-bold text-gray-900 mb-4 tracking-tight">
+                Your Link is Ready!
+            </h1>
+            <p class="text-lg text-gray-600">
+                Copy the link below and share it anywhere.
+            </p>
         </div>
 
-        <!-- Protected Link Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 mb-6">
+        <!-- Generated Link Card -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                Your Protected Link
+            </label>
+            <div class="flex flex-col md:flex-row gap-3">
+                <div
+                    class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3.5 font-mono text-gray-800 break-all flex items-center">
+                    <span id="generatedLink"></span>
+                </div>
+                <button id="copyLinkBtn"
+                    class="bg-brand hover:bg-brand-dark text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-brand/30 flex items-center justify-center gap-2 whitespace-nowrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Copy Link
+                </button>
+            </div>
+            <div class="mt-4 text-center">
+                <a id="testLinkBtn" href="#" target="_blank"
+                    class="text-brand font-medium hover:underline inline-flex items-center gap-1">
+                    Visit Link <span class="text-sm">↗</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Code Examples Section -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Use This Link Anywhere</h2>
+            <p class="text-sm text-gray-600 mb-6">Instead of your email address</p>
+
+            <!-- Option 1: Direct Link -->
+            <div class="mb-8">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-sm font-bold">1</span>
+                    </div>
+                    <h3 class="font-bold text-gray-900">Direct Link</h3>
+                </div>
+
+                <!-- Tabs for Option 1 -->
+                <div class="flex gap-2 mb-3 ml-10 border-b border-gray-200">
+                    <button class="code-tab-btn-1 px-3 py-2 text-sm font-medium border-b-2 border-brand text-brand"
+                        data-tab="plain">Plain Text</button>
+                    <button
+                        class="code-tab-btn-1 px-3 py-2 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-brand"
+                        data-tab="html">HTML</button>
+                </div>
+
+                <!-- Plain Text Tab -->
+                <div id="plain-tab-1" class="code-tab-content-1 ml-10">
+                    <div class="bg-gray-900 rounded-xl p-4 mb-3 relative">
+                        <button
+                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
+                            data-target="plain-code-1">
+                            Copy →
+                        </button>
+                        <pre class="text-sm text-gray-100 overflow-x-auto pr-16"><code id="plain-code-1"></code></pre>
+                    </div>
+                </div>
+
+                <!-- HTML Tab -->
+                <div id="html-tab-1" class="code-tab-content-1 hidden ml-10">
+                    <div class="bg-gray-900 rounded-xl p-4 mb-3 relative">
+                        <button
+                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
+                            data-target="html-code-1">
+                            Copy →
+                        </button>
+                        <pre class="text-sm text-gray-100 overflow-x-auto pr-16"><code id="html-code-1"></code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 2: Popup Window -->
             <div class="mb-6">
-                <h3 class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">Your Protected Link</h3>
-                <div class="bg-gray-50 border-2 border-gray-200 rounded-xl p-4 mb-4">
-                    <p id="generatedLink" class="text-brand font-mono text-sm break-all font-semibold"></p>
-                </div>
-
-                <!-- Encouraging Message -->
-                <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-4">
-                    <div class="flex items-start gap-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                        <p class="text-sm text-green-800 font-semibold leading-relaxed">
-                            Now that's a link that keeps your email safe from bots and scrapers with 100% anonymity.
-                        </p>
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-sm font-bold">2</span>
                     </div>
+                    <h3 class="font-bold text-gray-900">Popup Window</h3>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="grid grid-cols-2 gap-3">
-                    <button id="copyLinkBtn"
-                        class="bg-brand hover:bg-brand-dark text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 shadow-lg shadow-brand/30 hover:shadow-xl hover:shadow-brand/40 flex items-center justify-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        Copy Link
-                    </button>
-
-                    <button id="downloadBtn"
-                        class="bg-white hover:bg-gray-50 text-gray-900 font-semibold py-3 px-4 rounded-xl transition-all duration-200 border-2 border-gray-200 flex items-center justify-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        Download
-                    </button>
+                <div class="ml-10 mb-3">
+                    <div class="text-sm text-gray-600 mb-2">Masked <span id="typeLabel">Email</span></div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 font-mono text-sm text-gray-800"
+                        id="maskedValue"></div>
                 </div>
-            </div>
 
-            <div class="border-t border-gray-200 pt-6">
-                <p class="text-gray-600 text-sm mb-6 text-center font-medium">
-                    Use this link anywhere instead of your email address
-                </p>
-
-                <!-- Usage Examples -->
-                <div class="space-y-6">
-                    <!-- Example 1 -->
-                    <div>
-                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <span
-                                class="bg-brand text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold">1</span>
-                            Direct Link
-                        </h4>
-                        <div class="space-y-3">
-                            <div>
-                                <label
-                                    class="text-xs text-gray-600 font-semibold mb-1.5 block uppercase tracking-wide">Plain
-                                    Text</label>
-                                <div class="code-block text-xs" id="example1Text"></div>
-                                <button
-                                    class="copy-btn mt-2 text-xs text-brand hover:text-brand-dark font-bold transition"
-                                    data-copy="example1Text">
-                                    Copy →
-                                </button>
-                            </div>
-                            <div>
-                                <label
-                                    class="text-xs text-gray-600 font-semibold mb-1.5 block uppercase tracking-wide">HTML</label>
-                                <div class="code-block text-xs" id="example1Html"></div>
-                                <button
-                                    class="copy-btn mt-2 text-xs text-brand hover:text-brand-dark font-bold transition"
-                                    data-copy="example1Html">
-                                    Copy →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Example 2 -->
-                    <div>
-                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <span
-                                class="bg-brand text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold">2</span>
-                            Popup Window
-                        </h4>
-                        <div class="space-y-3">
-                            <div>
-                                <label
-                                    class="text-xs text-gray-600 font-semibold mb-1.5 block uppercase tracking-wide">Masked
-                                    Email</label>
-                                <div class="code-block text-xs" id="maskedEmail"></div>
-                            </div>
-                            <div>
-                                <label
-                                    class="text-xs text-gray-600 font-semibold mb-1.5 block uppercase tracking-wide">HTML
-                                    with Popup</label>
-                                <div class="code-block text-xs" id="example2Html"></div>
-                                <button
-                                    class="copy-btn mt-2 text-xs text-brand hover:text-brand-dark font-bold transition"
-                                    data-copy="example2Html">
-                                    Copy →
-                                </button>
-                            </div>
-                        </div>
+                <div class="ml-10">
+                    <div class="text-sm text-gray-600 mb-2">HTML with Popup</div>
+                    <div class="bg-gray-900 rounded-xl p-4 relative">
+                        <button
+                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
+                            data-target="popup-code">
+                            Copy →
+                        </button>
+                        <pre class="text-sm text-gray-100 overflow-x-auto pr-16"><code id="popup-code"></code></pre>
                     </div>
                 </div>
             </div>
+
+            <!-- Download Button -->
+            <button id="downloadBtn"
+                class="w-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300 flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Download
+            </button>
         </div>
 
-        <!-- Back Button -->
         <div class="text-center">
-            <a href="index.html"
-                class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 font-semibold text-sm transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Create Another Link
-            </a>
+            <a href="/" class="text-gray-500 hover:text-gray-900 font-medium transition">Create Another Link</a>
         </div>
 
     </div>
 
     <!-- Footer -->
-
-    
- <!-- Footer -->
-  <footer class="bg-white border-t border-gray-200 mt-auto">
-    <div class="max-w-7xl mx-auto px-6 py-8">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-       <div class="text-sm text-gray-600">
-        <span>© 2025 MailHider. All rights reserved.</span>
-     </div>
-    <div class="flex items-center gap-6 text-sm">
-    <a href="tandp.html" class="hover:text-brand font-medium transition">Terms & Privacy</a>
-    <a href="contact.html" class="hover:text-brand font-medium transition">Contact</a>
-</div>
-    <div class="text-sm text-gray-500">
-        Powered by <a href="https://akweb.solutions" target="_blank" rel="noopener noreferrer" class="text-brand hover:text-brand-dark font-semibold transition">AK Web Solutions</a>
-    </div>
-</div>
-    </div>
-  </footer>
+    <footer class="bg-white border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-sm text-gray-600">
+                    <span>© 2025 AntiScrape. All rights reserved.</span>
+                </div>
+                <div class="flex items-center gap-6 text-sm">
+                    <a href="/tandp.html" class="hover:text-brand font-medium transition">Terms & Privacy</a>
+                    <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Powered by <a href="https://akweb.solutions" target="_blank" rel="noopener noreferrer"
+                        class="text-brand hover:text-brand-dark font-semibold transition">AK Web Solutions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <!-- Crypto Utilities -->
-    <script src="crypto.js"></script>
+    <script src="/crypto.js"></script>
     <!-- Site Logic -->
-    <script src="site.js"></script>
+    <script src="/site.js"></script>
 
 </body>
 

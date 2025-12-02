@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Hider - AntiScrape</title>
+    <meta name="description"
+        content="Hide your phone number from bots. Generate secure links for WhatsApp, Telegram, or simple copy.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'brand': '#6366f1', 'brand-dark': '#4f46e5' },
+                    fontFamily: { 'sans': ['Inter', 'sans-serif'], 'display': ['Playfair Display', 'serif'] }
+                }
+            }
+        }
+    </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">AntiScrape</a>
+            <div class="flex gap-6">
+                <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">Mail Hider</a>
+                <a href="/phonehider/" class="text-brand font-semibold">Phone Hider</a>
+                <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <!-- Input Section -->
+        <div class="max-w-2xl mx-auto mb-16">
+            <div class="text-center mb-10">
+                <h1 class="text-5xl font-bold font-display text-gray-900 mb-4 tracking-tight">Protect Your Number</h1>
+                <p class="text-xl text-gray-600">Generate encrypted short links for your phone number with WhatsApp and
+                    Telegram support.</p>
+            </div>
+
+            <form id="generatorForm" data-type="phone"
+                class="space-y-5 bg-white rounded-2xl border border-gray-200 p-8">
+                <!-- Type Selection -->
+                <div class="grid grid-cols-3 gap-3">
+                    <button type="button" data-mode="phone"
+                        class="phone-mode-btn bg-brand text-white border-brand border px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 hover:opacity-90">
+                        Phone Number
+                    </button>
+                    <button type="button" data-mode="whatsapp"
+                        class="phone-mode-btn bg-white text-gray-700 border-gray-200 border px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 hover:border-brand hover:text-brand">
+                        WhatsApp
+                    </button>
+                    <button type="button" data-mode="telegram"
+                        class="phone-mode-btn bg-white text-gray-700 border-gray-200 border px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 hover:border-brand hover:text-brand">
+                        Telegram
+                    </button>
+                </div>
+
+                <div>
+                    <label for="inputField" class="block text-sm font-semibold text-gray-700 mb-2"><span
+                            id="inputLabel">Phone Number</span></label>
+                    <input type="tel" id="inputField" placeholder="+1 (555) 000-0000" required
+                        class="w-full px-4 py-3.5 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-brand focus:border-brand outline-none transition text-gray-900 placeholder:text-gray-400" />
+                    <p id="errorMsg" class="text-red-600 text-sm mt-2 font-medium hidden">Please enter a valid phone
+                        number</p>
+                </div>
+
+                <div id="captchaContainer" class="flex justify-center py-2">
+                    <div class="cf-turnstile" data-sitekey="0x4AAAAAACDcIoi8kcFbqv3G" data-callback="onTurnstileSuccess"
+                        data-theme="light">
+                    </div>
+
+
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-brand hover:bg-brand-dark text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-brand/30 hover:shadow-xl hover:shadow-brand/40 transform hover:-translate-y-0.5 text-lg">
+                    Generate Protected Link →
+                </button>
+            </form>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 mt-8">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gray-900">256-bit</div>
+                    <div class="text-sm text-gray-500 font-medium">AES Encryption</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gray-900">100%</div>
+                    <div class="text-sm text-gray-500 font-medium">Client-Side</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gray-900">Free</div>
+                    <div class="text-sm text-gray-500 font-medium">Forever</div>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="hidden mt-8">
+                <div class="flex items-center justify-center gap-3 py-8">
+                    <div class="animate-spin rounded-full h-10 w-10 border-4 border-brand border-t-transparent"></div>
+                    <p class="text-gray-700 font-semibold text-lg">Encrypting your number...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto mb-16 border-t-4 border-green-500 mt-4"></div>
+
+        <!-- Features & FAQ -->
+        <div class="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto mb-16">
+            <!-- Features -->
+            <div>
+                <div class="mb-8">
+                    <div
+                        class="inline-flex items-center gap-2 bg-brand/10 border border-brand/20 rounded-full px-4 py-2 mb-4">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-semibold text-brand">Perfect for freelancers & businesses</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-3">Share safely across platforms</h2>
+                    <p class="text-lg text-gray-600">Generate protected links with built-in support for WhatsApp and
+                        Telegram. Your number stays hidden from bots.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white border border-gray-200 rounded-2xl p-6 feature-card">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 mb-1 text-lg">WhatsApp Integration</h3>
+                                <p class="text-sm text-gray-600">Generate wa.me links that open directly in WhatsApp for
+                                    instant messaging.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-gray-200 rounded-2xl p-6 feature-card">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8 12h.01M12 12h.01M16 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 mb-1 text-lg">Telegram Support</h3>
+                                <p class="text-sm text-gray-600">Create t.me links for Telegram chats with one click.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-gray-200 rounded-2xl p-6 feature-card">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-brand" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 mb-1 text-lg">Same Security</h3>
+                                <p class="text-sm text-gray-600">AES-256 encryption protects your number just like Mail
+                                    Hider.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div>
+                <div class="mb-8">
+                    <div
+                        class="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-4 py-2 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-purple-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-sm font-semibold text-purple-700">Common Questions</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-3">How It Works</h2>
+                    <p class="text-lg text-gray-600">Everything you need to know about protecting your phone number.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- FAQ 1 -->
+                    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+                        <button
+                            class="faq-toggle w-full text-left p-6 flex items-center justify-between hover:bg-gray-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-sm font-bold">1</span>
+                                </div>
+                                <h3 class="font-bold text-gray-900 text-lg">Choose Your Link Type</h3>
+                            </div>
+                            <svg class="faq-icon w-5 h-5 text-gray-500 transition-transform" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300">
+                            <div class="px-6 pb-6 pt-2">
+                                <p class="text-sm text-gray-600 leading-relaxed pl-11">
+                                    Select whether you want a simple phone number link, a WhatsApp link, or a Telegram
+                                    link. The label and behavior will update automatically.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+                        <button
+                            class="faq-toggle w-full text-left p-6 flex items-center justify-between hover:bg-gray-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-sm font-bold">2</span>
+                                </div>
+                                <h3 class="font-bold text-gray-900 text-lg">Enter Your Number</h3>
+                            </div>
+                            <svg class="faq-icon w-5 h-5 text-gray-500 transition-transform" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300">
+                            <div class="px-6 pb-6 pt-2">
+                                <p class="text-sm text-gray-600 leading-relaxed pl-11">
+                                    Type your phone number with country code (e.g., +1 555 000 0000). It's encrypted in
+                                    your browser using AES-256 before being sent.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+                        <button
+                            class="faq-toggle w-full text-left p-6 flex items-center justify-between hover:bg-gray-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-sm font-bold">3</span>
+                                </div>
+                                <h3 class="font-bold text-gray-900 text-lg">Share Your Link</h3>
+                            </div>
+                            <svg class="faq-icon w-5 h-5 text-gray-500 transition-transform" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300">
+                            <div class="px-6 pb-6 pt-2">
+                                <p class="text-sm text-gray-600 leading-relaxed pl-11">
+                                    Get a short, clean link like antiscrape.xyz/u/abc12. Share it on your website,
+                                    social media, or business cards.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 4 -->
+                    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+                        <button
+                            class="faq-toggle w-full text-left p-6 flex items-center justify-between hover:bg-gray-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-sm font-bold">4</span>
+                                </div>
+                                <h3 class="font-bold text-gray-900 text-lg">How Do WhatsApp Links Work?</h3>
+                            </div>
+                            <svg class="faq-icon w-5 h-5 text-gray-500 transition-transform" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300">
+                            <div class="px-6 pb-6 pt-2">
+                                <p class="text-sm text-gray-600 leading-relaxed pl-11">
+                                    When someone clicks your WhatsApp link, they'll see your number first (after
+                                    CAPTCHA), then click "Open WhatsApp" to start a chat with you instantly.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
+                <div class="flex items-center gap-6 text-sm">
+                    <a href="/tandp.html" class="hover:text-brand font-medium transition">Terms & Privacy</a>
+                    <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Powered by <a href="https://akweb.solutions" target="_blank" rel="noopener noreferrer"
+                        class="text-brand hover:text-brand-dark font-semibold transition">AK Web Solutions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="font-bold text-gray-900 text-lg mb-2">Error</h3>
+            <p id="errorModalMessage" class="text-gray-600 mb-4"></p>
+            <button id="closeErrorModal" class="w-full bg-brand text-white font-semibold py-3 rounded-xl">Got
+                it</button>
+        </div>
+    </div>
+
+    <script src="/crypto.js"></script>
+    <script src="/site.js"></script>
+</body>
+
+</html>

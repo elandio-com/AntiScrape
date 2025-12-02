@@ -1,114 +1,11 @@
 /**
- * MailHide Crypto Utilities
- * Client-side encryption/decryption using Web Crypto API (AES-GCM)
- */
-
-// ============================================================================
-// CONFIGURATION - MODIFY THIS SECTION
-// ============================================================================
-
-/**
- * ENCRYPTION KEY (HARDCODED)
+ * AntiScrape Crypto Utilities
  * 
- * ⚠️ SECURITY NOTE: This key is visible in the source code. Anyone with access
- * to this file can decrypt emails. For production use, consider:
- * 1. Password-based encryption where users provide their own key
- * 2. Server-side key management (requires backend)
- * 3. Environment-specific keys
+ * NOTE: Encryption is now handled SERVER-SIDE for security.
+ * The encryption key is stored securely in environment variables.
  * 
- * To generate a new key, run this in browser console:
- * crypto.getRandomValues(new Uint8Array(32)).join(',')
+ * This file contains utility functions for client-side operations only.
  */
-const ENCRYPTION_KEY_BYTES = new Uint8Array([
-  147, 89, 234, 12, 45, 178, 223, 91, 34, 156, 78, 201, 145, 67, 189, 234,
-  98, 123, 45, 167, 89, 234, 12, 78, 145, 201, 67, 189, 234, 98, 123, 45
-]);
-
-// ============================================================================
-// ENCRYPTION/DECRYPTION FUNCTIONS
-// ============================================================================
-
-/**
- * Import the encryption key for use with Web Crypto API
- * @returns {Promise<CryptoKey>} The imported AES-GCM key
- */
-async function getEncryptionKey() {
-  return await crypto.subtle.importKey(
-    'raw',
-    ENCRYPTION_KEY_BYTES,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
-}
-
-/**
- * Encrypt an email address
- * @param {string} email - The email address to encrypt
- * @returns {Promise<string>} Base64 URL-safe encoded encrypted payload
- */
-async function encryptEmail(email) {
-  try {
-    const key = await getEncryptionKey();
-
-    // Generate a random initialization vector (IV)
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-
-    // Encode the email as bytes
-    const encoder = new TextEncoder();
-    const emailBytes = encoder.encode(email);
-
-    // Encrypt the email
-    const encryptedBytes = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv: iv },
-      key,
-      emailBytes
-    );
-
-    // Combine IV and encrypted data
-    const combined = new Uint8Array(iv.length + encryptedBytes.byteLength);
-    combined.set(iv, 0);
-    combined.set(new Uint8Array(encryptedBytes), iv.length);
-
-    // Convert to base64 URL-safe format
-    return arrayBufferToBase64Url(combined);
-  } catch (error) {
-    console.error('Encryption error:', error);
-    throw new Error('Failed to encrypt email');
-  }
-}
-
-/**
- * Decrypt an email address
- * @param {string} encryptedData - Base64 URL-safe encoded encrypted payload
- * @returns {Promise<string>} The decrypted email address
- */
-async function decryptEmail(encryptedData) {
-  try {
-    const key = await getEncryptionKey();
-
-    // Decode from base64 URL-safe format
-    const combined = base64UrlToArrayBuffer(encryptedData);
-
-    // Extract IV and encrypted data
-    const iv = combined.slice(0, 12);
-    const encryptedBytes = combined.slice(12);
-
-    // Decrypt the email
-    const decryptedBytes = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: iv },
-      key,
-      encryptedBytes
-    );
-
-    // Decode bytes to string
-    const decoder = new TextDecoder();
-    return decoder.decode(decryptedBytes);
-  } catch (error) {
-    console.error('Decryption error:', error);
-    throw new Error('Failed to decrypt email. The link may be invalid or corrupted.');
-  }
-}
 
 // ============================================================================
 // UTILITY FUNCTIONS

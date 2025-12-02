@@ -1,0 +1,8 @@
+name = "antiscrape"
+compatibility_date = "2024-11-29"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "antiscrape-db"
+database_id = "af85e386-8b2e-4ae6-9e1c-ea11a3cb09a9"
