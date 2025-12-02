@@ -97,14 +97,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         generatorForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const value = inputField.value.trim();
+            let value = inputField.value.trim();
+
+            // Sanitize phone numbers (remove non-digits)
+            if (type === 'phone') {
+                value = value.replace(/\D/g, '');
+                if (value.length < 7) {
+                    errorMsg.classList.remove('hidden');
+                    inputField.classList.add('border-red-500');
+                    return;
+                }
+            }
 
             // Validation
             let isValid = false;
             if (type === 'email') {
                 isValid = isValidEmail(value);
             } else {
-                isValid = value.length >= 7; // Basic phone validation
+                isValid = value.length >= 7; // Already sanitized
             }
 
             if (!isValid) {
@@ -126,11 +136,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             loadingIndicator.classList.remove('hidden');
 
             try {
-                // 1. Encrypt server-side
+                // 1. Encrypt server-side (include CAPTCHA token)
                 const encryptResponse = await fetch('/api/encrypt', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ value })
+                    body: JSON.stringify({
+                        value,
+                        captchaToken: turnstileToken
+                    })
                 });
 
                 if (!encryptResponse.ok) {
@@ -140,12 +153,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 const { encryptedData } = await encryptResponse.json();
 
-                // 2. Create link
+                // 2. Create link (include CAPTCHA token)
                 const finalType = type === 'phone' ? phoneMode : 'email';
                 const response = await fetch('/api/create', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ encryptedData, type: finalType })
+                    body: JSON.stringify({
+                        encryptedData,
+                        type: finalType,
+                        captchaToken: turnstileToken
+                    })
                 });
 
                 if (!response.ok) throw new Error('API Error');

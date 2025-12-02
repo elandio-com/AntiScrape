@@ -80,13 +80,72 @@ async function decryptData(encryptedData, env) {
 }
 
 // ============================================================================
+// CAPTCHA VERIFICATION
+// ============================================================================
+
+async function verifyCaptcha(token, env) {
+    // Skip verification if no token provided and CAPTCHA is not required
+    if (!token) {
+        return true; // Allow for local development
+    }
+
+    try {
+        const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                secret: env.TURNSTILE_SECRET_KEY,
+                response: token
+            })
+        });
+
+        const data = await response.json();
+        return data.success;
+    } catch (error) {
+        console.error('CAPTCHA verification error:', error);
+        return false;
+    }
+}
+
+// ============================================================================
 // VALIDATION
 // ============================================================================
 
+function sanitizePhone(phone) {
+    // Remove all non-digit characters
+    return phone.replace(/\D/g, '');
+}
+
+function validateEmail(email) {
+    if (!email || typeof email !== 'string') return false;
+    if (email.length > 254) return false;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+function validatePhone(phone) {
+    if (!phone || typeof phone !== 'string') return false;
+    const sanitized = sanitizePhone(phone);
+    return sanitized.length >= 7 && sanitized.length <= 20;
+}
+
+function validateValue(value, type) {
+    if (type === 'email') {
+        return validateEmail(value);
+    } else {
+        return validatePhone(value);
+    }
+}
+
 function validateEncryptedData(data) {
+    if (!data || typeof data !== 'string') {
+        throw new Error('Invalid encrypted data');
+    }
+    // Must be base64url format
     if (!/^[A-Za-z0-9_-]+$/.test(data)) {
         throw new Error('Invalid encrypted data format');
     }
+    // Reasonable length limits (AES-GCM overhead + max email/phone)
     if (data.length < 20 || data.length > 500) {
         throw new Error('Invalid encrypted data length');
     }
@@ -151,7 +210,8 @@ export async function onRequest(context) {
 
         return new Response('Not Found', { status: 404 });
     } catch (error) {
-        return new Response(JSON.stringify({ error: error.message }), {
+        console.error('API Error:', error);
+        return new Response(JSON.stringify({ error: 'Internal server error' }), {
             status: 500,
             headers: { 'Content-Type': 'application/json' }
         });
@@ -163,13 +223,27 @@ export async function onRequest(context) {
  */
 async function handleEncrypt(request, env) {
     try {
-        const { value } = await request.json();
+        const { value, captchaToken } = await request.json();
 
-        if (!value || value.length > 254) {
+        // Verify CAPTCHA (server-side)
+        if (env.TURNSTILE_SECRET_KEY) {
+            const captchaValid = await verifyCaptcha(captchaToken, env);
+            if (!captchaValid) {
+                return new Response(JSON.stringify({ error: 'CAPTCHA verification failed' }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+        }
+
+        if (!value || typeof value !== 'string' || value.length > 254) {
             throw new Error('Invalid value');
         }
 
-        const encryptedData = await encryptData(value, env);
+        // Sanitize value (trim whitespace)
+        const sanitizedValue = value.trim();
+
+        const encryptedData = await encryptData(sanitizedValue, env);
 
         return new Response(JSON.stringify({ encryptedData }), {
             headers: { 'Content-Type': 'application/json' }
@@ -184,7 +258,18 @@ async function handleEncrypt(request, env) {
  */
 async function handleCreate(request, db, env) {
     try {
-        const { encryptedData, type } = await request.json();
+        const { encryptedData, type, captchaToken } = await request.json();
+
+        // Verify CAPTCHA (server-side)
+        if (env.TURNSTILE_SECRET_KEY) {
+            const captchaValid = await verifyCaptcha(captchaToken, env);
+            if (!captchaValid) {
+                return new Response(JSON.stringify({ error: 'CAPTCHA verification failed' }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+        }
 
         validateEncryptedData(encryptedData);
         validateType(type);
