@@ -84,9 +84,16 @@ async function decryptData(encryptedData, env) {
 // ============================================================================
 
 async function verifyCaptcha(token, env) {
-    // Skip verification if no token provided and CAPTCHA is not required
+    // Skip verification if TURNSTILE_SECRET_KEY is not configured
+    if (!env.TURNSTILE_SECRET_KEY) {
+        console.warn('TURNSTILE_SECRET_KEY not set - skipping CAPTCHA verification');
+        return true; // Allow requests when CAPTCHA is not configured
+    }
+
+    // Skip verification if no token provided
     if (!token) {
-        return true; // Allow for local development
+        console.warn('No CAPTCHA token provided - allowing request');
+        return true; // Allow for local development without token
     }
 
     try {
@@ -100,6 +107,17 @@ async function verifyCaptcha(token, env) {
         });
 
         const data = await response.json();
+
+        // Log detailed response for debugging
+        if (!data.success) {
+            console.error('CAPTCHA verification failed:', {
+                success: data.success,
+                'error-codes': data['error-codes'],
+                hostname: data.hostname,
+                challenge_ts: data.challenge_ts
+            });
+        }
+
         return data.success;
     } catch (error) {
         console.error('CAPTCHA verification error:', error);
