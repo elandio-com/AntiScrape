@@ -279,7 +279,7 @@ async function handleEncrypt(request, env) {
  */
 async function handleCreate(request, db, env) {
     try {
-        const { encryptedData, type, captchaToken } = await request.json();
+        const { value, type, captchaToken } = await request.json();
 
         // Verify CAPTCHA (server-side)
         if (env.TURNSTILE_SECRET_KEY) {
@@ -295,8 +295,17 @@ async function handleCreate(request, db, env) {
             }
         }
 
-        validateEncryptedData(encryptedData);
+        // Validate input value
+        if (!value || typeof value !== 'string' || value.length > 254) {
+            throw new Error('Invalid value');
+        }
+        const sanitizedValue = value.trim();
+
+        // Validate type
         validateType(type);
+
+        // Encrypt data
+        const encryptedData = await encryptData(sanitizedValue, env);
 
         const id = generateShortId();
 
