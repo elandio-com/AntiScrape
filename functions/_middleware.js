@@ -1,9 +1,10 @@
 export async function onRequest(context) {
     const url = new URL(context.request.url);
 
-    // Skip middleware for API routes - let them be handled by the API function
+    // Skip middleware entirely for API routes - let them be handled by the API function
     if (url.pathname.startsWith('/api/')) {
-        return context.next();
+        // Don't process, just pass through
+        return await context.next();
     }
 
     // Handle /u/{id} routing - rewrite to /u/index.html
