@@ -87,13 +87,13 @@ async function verifyCaptcha(token, env) {
     // Skip verification if TURNSTILE_SECRET_KEY is not configured
     if (!env.TURNSTILE_SECRET_KEY) {
         console.warn('TURNSTILE_SECRET_KEY not set - skipping CAPTCHA verification');
-        return true; // Allow requests when CAPTCHA is not configured
+        return { success: true };
     }
 
     // Skip verification if no token provided
     if (!token) {
         console.warn('No CAPTCHA token provided - allowing request');
-        return true; // Allow for local development without token
+        return { success: true };
     }
 
     try {
@@ -118,10 +118,10 @@ async function verifyCaptcha(token, env) {
             });
         }
 
-        return data.success;
+        return data;
     } catch (error) {
         console.error('CAPTCHA verification error:', error);
-        return false;
+        return { success: false, error: error.message };
     }
 }
 
@@ -245,9 +245,12 @@ async function handleEncrypt(request, env) {
 
         // Verify CAPTCHA (server-side)
         if (env.TURNSTILE_SECRET_KEY) {
-            const captchaValid = await verifyCaptcha(captchaToken, env);
-            if (!captchaValid) {
-                return new Response(JSON.stringify({ error: 'CAPTCHA verification failed' }), {
+            const captchaResult = await verifyCaptcha(captchaToken, env);
+            if (!captchaResult.success) {
+                return new Response(JSON.stringify({
+                    error: 'CAPTCHA verification failed',
+                    details: captchaResult
+                }), {
                     status: 403,
                     headers: { 'Content-Type': 'application/json' }
                 });
@@ -280,9 +283,12 @@ async function handleCreate(request, db, env) {
 
         // Verify CAPTCHA (server-side)
         if (env.TURNSTILE_SECRET_KEY) {
-            const captchaValid = await verifyCaptcha(captchaToken, env);
-            if (!captchaValid) {
-                return new Response(JSON.stringify({ error: 'CAPTCHA verification failed' }), {
+            const captchaResult = await verifyCaptcha(captchaToken, env);
+            if (!captchaResult.success) {
+                return new Response(JSON.stringify({
+                    error: 'CAPTCHA verification failed',
+                    details: captchaResult
+                }), {
                     status: 403,
                     headers: { 'Content-Type': 'application/json' }
                 });
