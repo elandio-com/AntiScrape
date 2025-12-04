@@ -24,7 +24,7 @@
   <meta property="twitter:title" content="AntiScrape - Protect Your Contact Info from Bots">
   <meta property="twitter:description"
     content="Protect your email and phone number from bots with 256-bit AES encryption.">
-  <meta property="twitter:image" content="https://antiscrape.xyz/logo.png">
+  <meta property="twitter:image" content="https://antiscrape.xyz/assets/">
 
   <!-- Schema.org markup -->
   <script type="application/ld+json">
@@ -82,38 +82,41 @@
 
 <body class="bg-gray-50 font-sans">
   <!-- Navigation -->
-  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-      <div class="flex items-center justify-between">
-        <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">AntiScrape</a>
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 p-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">
+                    <img src="assets/logo.svg" alt="AntiScrape" class="h-14 w-auto -mt-6 -mb-6">
+                </a>
 
-        <!-- Desktop Navigation -->
-        <div class="hidden md:flex gap-6">
-          <a href="/" class="text-brand font-semibold">Home</a>
-          <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-          <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-          <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex gap-6">
+                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
+                    <a href="/phonehider/" class="text-brand font-semibold">PhoneHider</a>
+                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+                <div class="flex flex-col gap-4">
+                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
+                    <a href="/phonehider/" class="text-brand font-semibold">PhoneHider</a>
+                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+                </div>
+            </div>
         </div>
-
-        <!-- Mobile Hamburger Button -->
-        <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Mobile Menu -->
-      <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-        <div class="flex flex-col gap-4">
-          <a href="/" class="text-brand font-semibold">Home</a>
-          <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-          <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-          <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-        </div>
-      </div>
-    </div>
-  </nav>
+    </nav>
 
   <!-- Hero Section -->
   <div class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-20">
@@ -202,7 +205,7 @@
          
         <div
           class="w-80 h-80">
-         <img src="/assets/mailhider.svg" alt="mail hider logo"/>
+         <img src="assets/mailhider.svg" alt="mail hider logo"/>
          
         </div>
       </div>
@@ -216,7 +219,7 @@
         <div class="flex justify-center">
           <div
           class="w-80 h-80">
-         <img src="/assets/phonehider.svg" alt="phone hider logo"/>
+         <img src="assets/phonehider.svg" alt="phone hider logo"/>
          
         </div>
         </div>
