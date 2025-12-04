@@ -136,38 +136,37 @@ document.addEventListener('DOMContentLoaded', async () => {
             loadingIndicator.classList.remove('hidden');
 
             try {
-                try {
-                    // Single API call to create link (handles encryption server-side)
-                    const finalType = type === 'phone' ? phoneMode : 'email';
-                    const response = await fetch('/api/create', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            value,
-                            type: finalType,
-                            captchaToken: turnstileToken
-                        })
-                    });
+                // Single API call to create link (handles encryption server-side)
+                const finalType = type === 'phone' ? phoneMode : 'email';
+                const response = await fetch('/api/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        value,
+                        type: finalType,
+                        captchaToken: turnstileToken
+                    })
+                });
 
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        console.error('API Error Details:', errorData);
-                        throw new Error(errorData.error || 'API Error');
-                    }
-                    const { id } = await response.json();
-
-                    // 3. Redirect to success
-                    sessionStorage.setItem('shortId', id);
-                    sessionStorage.setItem('originalValue', value);
-                    sessionStorage.setItem('type', finalType);
-                    window.location.href = '/success.html';
-
-                } catch (error) {
-                    showErrorModal('Error generating link: ' + error.message);
-                    loadingIndicator.classList.add('hidden');
-                    generatorForm.classList.remove('hidden');
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error('API Error Details:', errorData);
+                    throw new Error(errorData.error || 'API Error');
                 }
-            });
+                const { id } = await response.json();
+
+                // 3. Redirect to success
+                sessionStorage.setItem('shortId', id);
+                sessionStorage.setItem('originalValue', value);
+                sessionStorage.setItem('type', finalType);
+                window.location.href = '/success.html';
+
+            } catch (error) {
+                showErrorModal('Error generating link: ' + error.message);
+                loadingIndicator.classList.add('hidden');
+                generatorForm.classList.remove('hidden');
+            }
+        });
 
         // Real-time validation
         inputField.addEventListener('input', () => {
