@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://antiscrape.xyz/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1
+
+

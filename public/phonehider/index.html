@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phone Hider - AntiScrape</title>
+    <title>PhoneHider - AntiScrape</title>
     <meta name="description"
         content="Hide your phone number from bots. Generate secure links for WhatsApp, Telegram, or simple copy.">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -39,13 +39,35 @@
 <body class="bg-gray-50 font-sans">
     <!-- Navigation -->
     <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">AntiScrape</a>
-            <div class="flex gap-6">
-                <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">Mail Hider</a>
-                <a href="/phonehider/" class="text-brand font-semibold">Phone Hider</a>
-                <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">AntiScrape</a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex gap-6">
+                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
+                    <a href="/phonehider/" class="text-brand font-semibold">PhoneHider</a>
+                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+                <div class="flex flex-col gap-4">
+                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
+                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
+                    <a href="/phonehider/" class="text-brand font-semibold">PhoneHider</a>
+                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
+                </div>
             </div>
         </div>
     </nav>
@@ -62,7 +84,7 @@
             <form id="generatorForm" data-type="phone"
                 class="space-y-5 bg-white rounded-2xl border border-gray-200 p-8">
                 <!-- Type Selection -->
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <button type="button" data-mode="phone"
                         class="phone-mode-btn bg-brand text-white border-brand border px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 hover:opacity-90">
                         Phone Number
@@ -305,7 +327,7 @@
                                     class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
                                     <span class="text-white text-sm font-bold">4</span>
                                 </div>
-                                <h3 class="font-bold text-gray-900 text-lg">How Do WhatsApp Links Work?</h3>
+                                <h3 class="font-bold text-gray-900 text-lg">How Do WhatsApp & Telegram Links Work?</h3>
                             </div>
                             <svg class="faq-icon w-5 h-5 text-gray-500 transition-transform" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
@@ -316,8 +338,10 @@
                         <div class="faq-content max-h-0 overflow-hidden transition-all duration-300">
                             <div class="px-6 pb-6 pt-2">
                                 <p class="text-sm text-gray-600 leading-relaxed pl-11">
-                                    When someone clicks your WhatsApp link, they'll see your number first (after
-                                    CAPTCHA), then click "Open WhatsApp" to start a chat with you instantly.
+                                    When someone clicks your WhatsApp or Telegram link, they'll see your number first
+                                    (after
+                                    CAPTCHA), then click "Open WhatsApp" or "Open Telegram" to start a chat with you
+                                    instantly. Both platforms open directly in their respective apps.
                                 </p>
                             </div>
                         </div>
@@ -333,7 +357,8 @@
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
                 <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
                 <div class="flex items-center gap-6 text-sm">
-                    <a href="/tandp.html" class="hover:text-brand font-medium transition">Terms & Privacy</a>
+                    <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
+                    <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
                     <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
                 </div>
                 <div class="text-sm text-gray-500">
@@ -356,6 +381,14 @@
 
     <script src="/crypto.js"></script>
     <script src="/site.js"></script>
+
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+        document.getElementById('mobileMenuBtn').addEventListener('click', function () {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
 </body>
 
 </html>
