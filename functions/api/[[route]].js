@@ -307,11 +307,43 @@ async function handleCreate(request, db, env) {
         // Encrypt data
         const encryptedData = await encryptData(sanitizedValue, env);
 
-        const id = generateShortId();
+        // Retry logic for ID collision
+        let id;
+        let attempts = 0;
+        const MAX_ATTEMPTS = 5;
+        let created = false;
 
-        await db.prepare('INSERT INTO links (id, encrypted_data, type) VALUES (?, ?, ?)')
-            .bind(id, encryptedData, type)
-            .run();
+        while (attempts < MAX_ATTEMPTS && !created) {
+            attempts++;
+            id = generateShortId();
+
+            try {
+                // Try to insert
+                await db.prepare('INSERT INTO links (id, encrypted_data, type) VALUES (?, ?, ?)')
+                    .bind(id, encryptedData, type)
+                    .run();
+                created = true;
+            } catch (err) {
+                // Check if error is due to constraint violation (duplicate ID)
+                // D1/Sqlite usually throws an error with "constraint" or "unique" in the message
+                const isConstraintError = err.message && (
+                    err.message.includes('constraint') ||
+                    err.message.includes('UNIQUE') ||
+                    err.message.includes('unique')
+                );
+
+                if (isConstraintError) {
+                    // Collision detected, retry
+                    console.warn(`ID collision for ${id}, retrying (attempt ${attempts}/${MAX_ATTEMPTS})`);
+                    if (attempts === MAX_ATTEMPTS) {
+                        throw new Error('Failed to generate unique ID after multiple attempts');
+                    }
+                } else {
+                    // Other database error, rethrow
+                    throw err;
+                }
+            }
+        }
 
         await db.prepare('INSERT INTO analytics (event_type, link_type) VALUES (?, ?)')
             .bind('generate', type)
@@ -453,9 +485,9 @@ async function handleReport(request, db) {
  * Generate short ID
  */
 function generateShortId() {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let result = '';
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
         result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return result;
