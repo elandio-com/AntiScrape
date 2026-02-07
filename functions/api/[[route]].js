@@ -90,10 +90,10 @@ async function verifyCaptcha(token, env) {
         return { success: true };
     }
 
-    // Skip verification if no token provided
+    // Require token if TURNSTILE_SECRET_KEY is configured
     if (!token) {
-        console.warn('No CAPTCHA token provided - allowing request');
-        return { success: true };
+        console.warn('No CAPTCHA token provided');
+        return { success: false, 'error-codes': ['missing-input-response'] };
     }
 
     try {
@@ -155,21 +155,6 @@ function validateValue(value, type) {
     }
 }
 
-function validateEncryptedData(data) {
-    if (!data || typeof data !== 'string') {
-        throw new Error('Invalid encrypted data');
-    }
-    // Must be base64url format
-    if (!/^[A-Za-z0-9_-]+$/.test(data)) {
-        throw new Error('Invalid encrypted data format');
-    }
-    // Reasonable length limits (AES-GCM overhead + max email/phone)
-    if (data.length < 20 || data.length > 500) {
-        throw new Error('Invalid encrypted data length');
-    }
-    return true;
-}
-
 function validateType(type) {
     if (!['email', 'phone', 'whatsapp', 'telegram'].includes(type)) {
         throw new Error('Invalid type');
@@ -210,20 +195,11 @@ export async function onRequest(context) {
     const env = context.env;
 
     try {
-        if (context.request.method === 'POST' && action === 'encrypt') {
-            return handleEncrypt(context.request, env);
-        } else if (context.request.method === 'POST' && action === 'create') {
+        if (context.request.method === 'POST' && action === 'create') {
             return handleCreate(context.request, db, env);
         } else if (context.request.method === 'POST' && action === 'decrypt') {
             const id = path[1];
             return handleDecrypt(id, db, env, context.request);
-        } else if (context.request.method === 'GET' && action === 'get') {
-            const id = path[1];
-            return handleGet(id, db);
-        } else if (context.request.method === 'GET' && action === 'stats') {
-            return handleStats(context.request, db, env);
-        } else if (context.request.method === 'POST' && action === 'report') {
-            return handleReport(context.request, db);
         }
 
         return new Response('Not Found', { status: 404 });
@@ -239,41 +215,6 @@ export async function onRequest(context) {
 /**
  * Encrypt endpoint - encrypts value server-side
  */
-async function handleEncrypt(request, env) {
-    try {
-        const { value, captchaToken } = await request.json();
-
-        // Verify CAPTCHA (server-side)
-        if (env.TURNSTILE_SECRET_KEY) {
-            const captchaResult = await verifyCaptcha(captchaToken, env);
-            if (!captchaResult.success) {
-                return new Response(JSON.stringify({
-                    error: 'CAPTCHA verification failed',
-                    details: captchaResult
-                }), {
-                    status: 403,
-                    headers: { 'Content-Type': 'application/json' }
-                });
-            }
-        }
-
-        if (!value || typeof value !== 'string' || value.length > 254) {
-            throw new Error('Invalid value');
-        }
-
-        // Sanitize value (trim whitespace)
-        const sanitizedValue = value.trim();
-
-        const encryptedData = await encryptData(sanitizedValue, env);
-
-        return new Response(JSON.stringify({ encryptedData }), {
-            headers: { 'Content-Type': 'application/json' }
-        });
-    } catch (e) {
-        return new Response(JSON.stringify({ error: e.message }), { status: 400 });
-    }
-}
-
 /**
  * Create link - stores encrypted data
  */
@@ -299,10 +240,18 @@ async function handleCreate(request, db, env) {
         if (!value || typeof value !== 'string' || value.length > 254) {
             throw new Error('Invalid value');
         }
-        const sanitizedValue = value.trim();
+        let sanitizedValue = value.trim();
 
         // Validate type
         validateType(type);
+
+        if (type !== 'email') {
+            sanitizedValue = sanitizePhone(sanitizedValue);
+        }
+
+        if (!validateValue(sanitizedValue, type)) {
+            throw new Error('Invalid value');
+        }
 
         // Encrypt data
         const encryptedData = await encryptData(sanitizedValue, env);
@@ -374,6 +323,27 @@ async function handleDecrypt(id, db, env, request) {
             });
         }
 
+        let captchaToken = null;
+        try {
+            const body = await request.json();
+            captchaToken = body && body.captchaToken ? body.captchaToken : null;
+        } catch (_) {
+            // Ignore invalid/missing JSON
+        }
+
+        if (env.TURNSTILE_SECRET_KEY) {
+            const captchaResult = await verifyCaptcha(captchaToken, env);
+            if (!captchaResult.success) {
+                return new Response(JSON.stringify({
+                    error: 'CAPTCHA verification failed',
+                    details: captchaResult
+                }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+        }
+
         const link = await db.prepare('SELECT * FROM links WHERE id = ?').bind(id).first();
 
         if (!link) {
@@ -402,85 +372,6 @@ async function handleDecrypt(id, db, env, request) {
 /**
  * Get link metadata (for backward compatibility)
  */
-async function handleGet(id, db) {
-    try {
-        const link = await db.prepare('SELECT * FROM links WHERE id = ?').bind(id).first();
-
-        if (!link) {
-            return new Response(JSON.stringify({ error: 'Link not found' }), { status: 404 });
-        }
-
-        return new Response(JSON.stringify(link), {
-            headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': 'public, max-age=86400'
-            }
-        });
-    } catch (e) {
-        return new Response(JSON.stringify({ error: e.message }), { status: 500 });
-    }
-}
-
-/**
- * Stats endpoint (password protected)
- */
-async function handleStats(request, db, env) {
-    const authHeader = request.headers.get('Authorization');
-    const adminPassword = env.ADMIN_PASSWORD || 'antiscrape2025';
-    const expectedAuth = `Basic ${btoa(`admin:${adminPassword}`)}`;
-
-    if (authHeader !== expectedAuth) {
-        return new Response('Unauthorized', {
-            status: 401,
-            headers: { 'WWW-Authenticate': 'Basic realm="Admin Area"' }
-        });
-    }
-
-    const totalLinks = await db.prepare('SELECT COUNT(*) as count FROM links').first();
-    const totalUnlocks = await db.prepare("SELECT COUNT(*) as count FROM analytics WHERE event_type = 'unlock'").first();
-    const typeBreakdown = await db.prepare("SELECT link_type, COUNT(*) as count FROM analytics WHERE event_type = 'generate' GROUP BY link_type").all();
-
-    return new Response(JSON.stringify({
-        totalLinks: totalLinks.count,
-        totalUnlocks: totalUnlocks.count,
-        breakdown: typeBreakdown.results
-    }), {
-        headers: { 'Content-Type': 'application/json' }
-    });
-}
-
-/**
- * Report abuse endpoint
- */
-async function handleReport(request, db) {
-    try {
-        const { linkId, reason } = await request.json();
-
-        if (!linkId || !reason) {
-            throw new Error('Missing linkId or reason');
-        }
-
-        await db.prepare('INSERT INTO analytics (event_type, link_type) VALUES (?, ?)')
-            .bind('report', `${linkId}:${reason}`)
-            .run();
-
-        // Auto-delete after 5 reports
-        const reports = await db.prepare(
-            "SELECT COUNT(*) as count FROM analytics WHERE event_type = 'report' AND link_type LIKE ?"
-        ).bind(`${linkId}:%`).first();
-
-        if (reports.count >= 5) {
-            await db.prepare('DELETE FROM links WHERE id = ?').bind(linkId).run();
-        }
-
-        return new Response(JSON.stringify({ success: true }), {
-            headers: { 'Content-Type': 'application/json' }
-        });
-    } catch (e) {
-        return new Response(JSON.stringify({ error: e.message }), { status: 400 });
-    }
-}
-
 /**
  * Generate short ID
  */

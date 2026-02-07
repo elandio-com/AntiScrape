@@ -234,7 +234,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 console.log('Decrypting via API:', `/api/decrypt/${shortId}`);
                 const response = await fetch(`/api/decrypt/${shortId}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ captchaToken: turnstileToken })
                 });
 
                 if (!response.ok) {
