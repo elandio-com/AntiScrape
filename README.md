@@ -81,4 +81,4 @@ See `DEPLOYMENT.md` and `ENV_SETUP.md`.
 
 ## License
 
-Add a license before publishing publicly.
+MIT
