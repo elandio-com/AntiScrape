@@ -23,7 +23,7 @@
         }
     </script>
     <!-- config.js must load before Turnstile so the onload callback exists. -->
-    <script src="/config.js"></script>
+    <script src="/config.js?v=2"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit"
         async defer></script>
 </head>
@@ -90,7 +90,9 @@
         </div>
         <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 text-center">
             <p class="text-xs text-gray-500">Protected by <a href="/"
-                    class="font-semibold text-gray-700 hover:text-brand">AntiScrape </p>
+                    class="font-semibold text-gray-700 hover:text-brand">AntiScrape</a></p>
+            <p class="text-xs text-gray-400 mt-1">Created this link? <a href="/revoke.html"
+                    class="hover:text-brand hover:underline">Delete it</a></p>
         </div>
     </div>
 
@@ -106,7 +108,7 @@
         </div>
     </div>
 
-    <script src="/site.js"></script>
+    <script src="/site.js?v=2"></script>
 </body>
 
 </html>

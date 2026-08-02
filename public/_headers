@@ -22,6 +22,17 @@
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; form-action 'self'; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests
 
+# These filenames are not content-hashed, and the HTML that loads them is always
+# served fresh. Without this they were cached for 4 hours, so after a deploy a
+# returning visitor could get new HTML plus stale JS — which broke the CAPTCHA,
+# since the widget markup and the code that renders it have to agree.
+# Revalidating costs a 304; these files are small.
+/site.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/config.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 # The unlock page renders decrypted contact details. Keep it out of caches and
 # out of search results, and deny framing outright so it cannot be clickjacked.
 # frame-ancestors is repeated here because CSP takes precedence over
