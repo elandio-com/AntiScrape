@@ -97,7 +97,10 @@
                     <li><strong>Secure Key Management</strong>: Encryption keys are stored in environment variables,
                         never in code or database</li>
                     <li><strong>CAPTCHA Protection</strong>: Cloudflare Turnstile prevents automated abuse</li>
-                    <li><strong>Rate Limiting</strong>: 10 requests per minute per IP address on unlock endpoints</li>
+                    <li><strong>Rate Limiting</strong>: 10 unlock requests and 20 link creations per minute per IP
+                        address. To count requests we store your IP address in a short-lived counter that is
+                        automatically deleted after the one-minute window ends. It is never linked to a specific link
+                        or to the contact details it protects.</li>
                     <li><strong>HTTPS</strong>: All data transmission is encrypted via TLS</li>
                 </ul>
             </section>
@@ -112,15 +115,22 @@
                     <li>We do NOT log or track which specific links you unlock</li>
                     <li>We do NOT sell, rent, or share your data with third parties</li>
                     <li>We do NOT use tracking cookies or analytics that identify individual users</li>
-                    <li>We do NOT require account creation or personal information</li>
+                    <li>We do NOT require account creation</li>
+                    <li>We do NOT retain IP addresses beyond the one-minute rate limiting window described above</li>
                 </ul>
             </section>
 
             <section>
                 <h2 class="text-2xl font-semibold text-gray-900 mb-4">5. Data Retention</h2>
                 <p class="text-gray-700 leading-relaxed">
-                    Encrypted links remain active indefinitely. We do not automatically expire or delete links. Users
-                    cannot currently delete their own links, but this feature may be added in the future.
+                    Links do not expire. We deliberately do not delete links automatically, so that a link you have
+                    published on a website or in a document keeps working for as long as you need it.
+                </p>
+                <p class="text-gray-700 leading-relaxed mt-3">
+                    You stay in control of removal. When you create a link we issue a one-time delete token. You can
+                    use it at any time to permanently erase the link and the encrypted data behind it. The token is
+                    shown to you only once and we store only a hash of it, so we are unable to recover it for you.
+                    If you have lost your token and need a link taken down, contact us.
                 </p>
             </section>
 
@@ -143,9 +153,16 @@
             <section>
                 <h2 class="text-2xl font-semibold text-gray-900 mb-4">7. Your Rights</h2>
                 <p class="text-gray-700 leading-relaxed">
-                    Since we do not collect personally identifiable information and all data is encrypted, there is no
-                    personal data to access, modify, or delete. If you have concerns about a specific link, please
-                    contact us through our contact page.
+                    The email addresses and phone numbers protected by this service are personal data. We hold them in
+                    encrypted form, and we hold the key, so we treat them as personal data under the GDPR and similar
+                    laws &mdash; encryption protects that data, but it does not remove our responsibility for it.
+                </p>
+                <p class="text-gray-700 leading-relaxed mt-3">
+                    You can erase a link and its encrypted contents yourself, at any time, using the delete token
+                    issued when the link was created. If you have lost the token, or you are asking us to remove
+                    contact details of yours that somebody else protected, contact us through our contact page and we
+                    will delete the record. Because we do not require accounts, please include the link URL so we can
+                    identify which record to remove.
                 </p>
             </section>
 
@@ -188,11 +205,12 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="max-w-7xl mx-auto px-6 py-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
+                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
                 <div class="flex items-center gap-6 text-sm">
                     <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
                     <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
                     <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
                 </div>
                 <div class="text-sm text-gray-500">
                     Powered by <a href="https://elandio.com" target="_blank" 

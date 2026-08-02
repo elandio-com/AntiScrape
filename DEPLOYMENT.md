@@ -5,7 +5,7 @@
 - Cloudflare account with Pages access
 - Wrangler CLI installed (`npm install -g wrangler`)
 
-## Step 1: Create Cloudflare D1 Database
+## Step 1: Cloudflare D1 Database
 
 The database is **already configured** in `wrangler.toml`:
 ```toml
@@ -13,33 +13,64 @@ database_name = "antiscrape-db"
 database_id = "af85e386-8b2e-4ae6-9e1c-ea11a3cb09a9"
 ```
 
-### Option A: Use Existing Database ID (Recommended)
-If you already created the database with this ID, skip to Step 2.
+### Option A: Use the existing database
 
-### Option B: Create New Database
-If you need to create a fresh database:
+Apply the schema. It is idempotent — it only creates what is missing and never
+drops anything, so this is safe to run against a live database:
 
 ```bash
-# 1. Login to Cloudflare
-wrangler login
-
-# 2. Create the D1 database
-wrangler d1 create antiscrape-db
-
-# 3. Copy the database_id from the output and update wrangler.toml
-
-# 4. Run the schema
 wrangler d1 execute antiscrape-db --remote --file=./schema.sql
 ```
 
-## Step 2: Deploy to Cloudflare Pages
+**Upgrading a database created before the hardening work?** Run the migration
+first, which adds the delete-token, expiry and rate-limiting objects to the
+existing tables:
+
+```bash
+wrangler d1 execute antiscrape-db --remote --file=./migrations/0001_hardening.sql
+```
+
+Existing links are preserved and keep working.
+
+### Option B: Create a new database
+
+```bash
+wrangler login
+wrangler d1 create antiscrape-db
+# Copy the database_id from the output into wrangler.toml, then:
+wrangler d1 execute antiscrape-db --remote --file=./schema.sql
+```
+
+> `schema.reset.sql` drops every table and permanently deletes all links. It is
+> for local development only. Never point it at production.
+
+## Step 2: Configure Environment Variables
+
+**Do this before the first deploy.** The API fails closed without them.
+
+In Pages → Settings → Environment variables, add as **encrypted** variables
+(Secrets), for Production and Preview separately:
+
+| Variable | Notes |
+| --- | --- |
+| `ENCRYPTION_KEY` | base64, exactly 32 bytes |
+| `TURNSTILE_SECRET_KEY` | Missing value ⇒ every API request returns 500 |
+
+Generate the key:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Never set `ALLOW_INSECURE_NO_CAPTCHA` in production. Full reference, including
+the key rotation procedure that keeps old links working: [`ENV_SETUP.md`](ENV_SETUP.md).
+
+## Step 3: Deploy to Cloudflare Pages
 
 ### Via GitHub (Recommended)
 
 1. **Push to GitHub**:
    ```bash
-   git add .
-   git commit -m "Production ready"
    git push origin main
    ```
 
@@ -66,79 +97,89 @@ wrangler d1 execute antiscrape-db --remote --file=./schema.sql
 ### Via Wrangler CLI
 
 ```bash
-# Deploy directly
 wrangler pages deploy public --project-name antiscrape
 ```
 
-## Step 3: Configure Custom Domain
+## Step 4: Configure Custom Domain
 
 1. Go to your Pages project → Custom domains
 2. Click "Set up a custom domain"
 3. Enter: `antiscrape.xyz`
-4. Follow DNS instructions to add CNAME record
+4. Follow DNS instructions to add the CNAME record
 
-## Step 4: Verify Deployment
+## Step 5: Verify Deployment
 
-Test these URLs:
-- ✅ `https://antiscrape.xyz` - Landing page
-- ✅ `https://antiscrape.xyz/mailhider/` - Mail Hider
-- ✅ `https://antiscrape.xyz/phonehider/` - Phone Hider
-- ✅ Generate a link and test unlock at `/u/{id}`
+- `https://antiscrape.xyz` — landing page
+- `https://antiscrape.xyz/mailhider/` — MailHider
+- `https://antiscrape.xyz/phonehider/` — PhoneHider
+- Generate a link, then unlock it at `/u/{id}`
+- **Open a link created before this deploy** and confirm it still works
+
+Then run the post-deploy checks in [`RUNBOOK.md`](RUNBOOK.md), which catch the
+two failure modes that are otherwise silent (missing `rate_limits` table,
+missing encryption key).
 
 ## Troubleshooting
 
-### Issue: "Link not found" errors
-**Solution**: Ensure D1 database is bound to Pages project (Step 2.3)
+See the troubleshooting table in [`RUNBOOK.md`](RUNBOOK.md). API errors are
+generic by design; the real cause appears in `wrangler pages deployment tail`.
 
-### Issue: CAPTCHA not working
-**Solution**: Verify Turnstile site key `0x4AAAAAACDcIoi8kcFbqv3G` is active in Cloudflare dashboard
+Quick hits:
 
-### Issue: `/u/{id}` returns 404
-**Solution**: The `_redirects` file should be deployed. Check it exists in `public/_redirects`
+- **"Link not found" on everything** — D1 not bound to the Pages project (Step 3.3).
+- **`/u/{id}` returns 404** — `public/_redirects` missing from the deploy.
+- **CAPTCHA fails** — the site key in `public/config.js` must belong to the same
+  Cloudflare account as `TURNSTILE_SECRET_KEY`.
 
 ## Production Checklist
 
-- [x] CAPTCHA keys switched to production
-- [x] D1 database created and schema applied
-- [x] D1 database bound to Pages project
-- [x] Custom domain configured
-- [x] All pages tested (landing, mail, phone, unlock)
-- [x] Link generation tested
-- [x] Link unlocking tested
+- [ ] Schema applied; migration run if upgrading an existing database
+- [ ] `ENCRYPTION_KEY` and `TURNSTILE_SECRET_KEY` set as encrypted variables
+- [ ] Every encryption key ID in use is configured (see `RUNBOOK.md` audit query)
+- [ ] `ALLOW_INSECURE_NO_CAPTCHA` **not** set
+- [ ] D1 database bound to Pages project
+- [ ] Custom domain configured
+- [ ] WAF rate limiting rules added (see `CLOUDFLARE_HARDENING.md`)
+- [ ] Link generation, unlocking and deletion tested
+- [ ] A pre-existing link still opens
 
 ## Security Notes
 
-- ✅ Client-side encryption (AES-256)
-- ✅ No plaintext data stored in database
-- ✅ CAPTCHA protection on all forms
-- ✅ Basic auth on analytics endpoint
+- Encryption is **server-side** AES-256-GCM; the key never reaches the browser.
+- Only ciphertext is stored — no plaintext contact details in the database or logs.
+- Turnstile CAPTCHA on create and unlock, enforced fail-closed.
+- Rate limiting is stored in D1 so it holds across Cloudflare's isolates.
+- API responses are `no-store` and carry generic error messages.
 
 ## File Structure
 
 ```
 public/
-├── index.html          # Landing page
-├── mail/index.html     # Mail Hider
-├── phone/index.html    # Phone Hider
-├── u/index.html        # Universal unlock page
-├── success.html        # Success page
-├── contact.html        # Contact page
-├── site.js            # Main JavaScript
-├── crypto.js          # Encryption utilities
-└── _redirects         # Routing rules
+├── index.html              # Landing page
+├── mailhider/index.html    # MailHider
+├── phonehider/index.html   # PhoneHider
+├── u/index.html            # Universal unlock page
+├── success.html            # Success page
+├── contact.html            # Contact page
+├── config.js               # Public front-end config (Turnstile site key)
+├── site.js                 # Main JavaScript
+├── _headers                # Security headers / CSP
+└── _redirects              # Routing rules
 
 functions/
-├── api/[[route]].js   # API endpoints
-└── _middleware.js     # Routing middleware
+├── api/[[route]].js        # API endpoints
+└── _middleware.js          # Routing middleware
 
-schema.sql             # Database schema
-wrangler.toml          # Cloudflare configuration
+migrations/0001_hardening.sql  # Upgrade for pre-hardening databases
+schema.sql                     # Idempotent schema (safe on production)
+schema.reset.sql               # DESTRUCTIVE rebuild (local only)
+wrangler.toml                  # Cloudflare configuration
 ```
 
 ## Next Steps
 
 1. **Test thoroughly** on production
-2. **Monitor usage** via D1 queries or Cloudflare Analytics
+2. **Monitor usage** via the queries in `DB_QUERIES.md` or Cloudflare Analytics
 
 ---
 

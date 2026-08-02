@@ -63,15 +63,21 @@ wrangler d1 execute antiscrape-db --remote --command="PRAGMA table_info(links)"
 
 **Expected output**:
 ```
-┌─────┬────────────────┬──────────┬─────────┬─────────────────────┬────┐
-│ cid │ name           │ type     │ notnull │ dflt_value          │ pk │
-├─────┼────────────────┼──────────┼─────────┼─────────────────────┼────┤
-│ 0   │ id             │ TEXT     │ 0       │                     │ 1  │
-│ 1   │ encrypted_data │ TEXT     │ 1       │                     │ 0  │
-│ 2   │ type           │ TEXT     │ 1       │                     │ 0  │
-│ 3   │ created_at     │ INTEGER  │ 0       │ (unixepoch())       │ 0  │
-└─────┴────────────────┴──────────┴─────────┴─────────────────────┴────┘
+┌─────┬───────────────────┬──────────┬─────────┬─────────────────────┬────┐
+│ cid │ name              │ type     │ notnull │ dflt_value          │ pk │
+├─────┼───────────────────┼──────────┼─────────┼─────────────────────┼────┤
+│ 0   │ id                │ TEXT     │ 0       │                     │ 1  │
+│ 1   │ encrypted_data    │ TEXT     │ 1       │                     │ 0  │
+│ 2   │ type              │ TEXT     │ 1       │                     │ 0  │
+│ 3   │ delete_token_hash │ TEXT     │ 0       │                     │ 0  │
+│ 4   │ expires_at        │ INTEGER  │ 0       │                     │ 0  │
+│ 5   │ created_at        │ INTEGER  │ 0       │ (unixepoch())       │ 0  │
+└─────┴───────────────────┴──────────┴─────────┴─────────────────────┴────┘
 ```
+
+If `delete_token_hash` and `expires_at` are missing, the database predates the
+hardening work — apply `migrations/0001_hardening.sql`. There should also be a
+third table, `rate_limits`; without it every API request returns 500.
 
 ---
 
@@ -134,11 +140,14 @@ wrangler d1 execute antiscrape-db --remote --command="DELETE FROM links WHERE id
 **Solution**: Make sure you created the database and the ID in `wrangler.toml` matches.
 
 ### Error: "Table already exists"
-**Solution**: The schema was already applied. You can skip this step or drop tables first:
-```bash
-wrangler d1 execute antiscrape-db --remote --command="DROP TABLE IF EXISTS links; DROP TABLE IF EXISTS analytics"
-wrangler d1 execute antiscrape-db --remote --file=./schema.sql
-```
+**Solution**: You should not see this — `schema.sql` uses `CREATE TABLE IF NOT
+EXISTS` throughout and is safe to re-run against a live database. If you do see
+it, you are running `schema.reset.sql`, which drops everything.
+
+> **Never drop tables on `--remote` to "fix" a schema error.** That permanently
+> deletes every protected link, including ones already published on other
+> people's websites. Re-running `schema.sql` is always the correct move; to add
+> columns to an older database use `migrations/0001_hardening.sql`.
 
 ### Error: "Binding 'DB' not found"
 **Solution**: 

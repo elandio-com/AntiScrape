@@ -27,7 +27,10 @@
             }
         }
     </script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <!-- config.js must load before Turnstile so the onload callback exists. -->
+    <script src="/config.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit"
+        async defer></script>
     <style>
         .feature-card {
             transition: all 0.3s ease;
@@ -113,9 +116,8 @@
                 </div>
 
                 <div id="captchaContainer" class="flex justify-center py-2">
-                    <div class="cf-turnstile" data-sitekey="0x4AAAAAACDcIoi8kcFbqv3G" data-callback="onTurnstileSuccess"
-                        data-theme="light">
-                    </div>
+                    <!-- Rendered by site.js using the site key from config.js -->
+                    <div class="cf-turnstile"></div>
 
 
                 </div>
@@ -359,11 +361,12 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="max-w-7xl mx-auto px-6 py-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
+                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
                 <div class="flex items-center gap-6 text-sm">
                     <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
                     <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
                     <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
                 </div>
                 <div class="text-sm text-gray-500">
                     Powered by <a href="https://elandio.com" target="_blank"
@@ -383,7 +386,6 @@
         </div>
     </div>
 
-    <script src="/crypto.js"></script>
     <script src="/site.js"></script>
 
     <!-- Mobile Menu Toggle Script -->

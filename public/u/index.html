@@ -22,7 +22,10 @@
             }
         }
     </script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <!-- config.js must load before Turnstile so the onload callback exists. -->
+    <script src="/config.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit"
+        async defer></script>
 </head>
 
 <body class="bg-gray-50 font-sans min-h-screen flex flex-col items-center justify-center p-4">
@@ -46,8 +49,8 @@
             <!-- CAPTCHA Section -->
             <div id="captchaSection">
                 <div class="flex justify-center mb-6">
-                    <div class="cf-turnstile" data-sitekey="0x4AAAAAACDcIoi8kcFbqv3G" data-callback="onTurnstileSuccess"
-                        data-theme="light"></div>
+                    <!-- Rendered by site.js using the site key from config.js -->
+                    <div class="cf-turnstile"></div>
                 </div>
                 <button id="unlockBtn"
                     class="w-full bg-brand hover:bg-brand-dark text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-brand/30">
@@ -103,7 +106,6 @@
         </div>
     </div>
 
-    <script src="/crypto.js"></script>
     <script src="/site.js"></script>
 </body>
 

@@ -1,13 +1,65 @@
-const CAPTCHA_REQUIRED = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1'); // Disable on localhost
+// AntiScrape — protect contact details from scrapers behind a CAPTCHA.
+// Copyright (C) 2026 Elandio
+//
+// This program is free software: you can redistribute it and/or modify it under
+// the terms of the GNU Affero General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option) any
+// later version. See the LICENSE file for the full text.
+
+// CAPTCHA is enforced by the server; this flag only controls whether the widget
+// is rendered locally, where no Turnstile secret is configured.
+const CAPTCHA_REQUIRED = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1');
+
 let turnstileToken = null;
 
-// Global callback for Turnstile
 function onTurnstileSuccess(token) {
     turnstileToken = token;
-    console.log('Turnstile CAPTCHA completed');
+}
+
+function onTurnstileExpired() {
+    turnstileToken = null;
+}
+
+// --- Turnstile explicit rendering -------------------------------------------
+// The site key lives in config.js rather than in each page's markup, so a fork
+// only has to change it in one place.
+function renderTurnstileWidgets() {
+    if (!CAPTCHA_REQUIRED || typeof window.turnstile === 'undefined') return;
+
+    const siteKey = (window.ANTISCRAPE_CONFIG || {}).turnstileSiteKey;
+    if (!siteKey) {
+        console.error('No Turnstile site key configured; see config.js');
+        return;
+    }
+
+    document.querySelectorAll('.cf-turnstile').forEach(el => {
+        if (el.dataset.rendered === 'true') return;
+        el.dataset.rendered = 'true';
+        window.turnstile.render(el, {
+            sitekey: siteKey,
+            theme: 'light',
+            callback: onTurnstileSuccess,
+            'expired-callback': onTurnstileExpired,
+            'timeout-callback': onTurnstileExpired,
+            'error-callback': onTurnstileExpired
+        });
+    });
+}
+
+window.__renderTurnstileWidgets = renderTurnstileWidgets;
+if (window.__turnstileReady) renderTurnstileWidgets();
+
+/** Reset the widget after a failed submit so the user can retry. */
+function resetTurnstile() {
+    turnstileToken = null;
+    if (typeof window.turnstile !== 'undefined') {
+        try { window.turnstile.reset(); } catch (_) { /* no widget rendered */ }
+    }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    renderTurnstileWidgets();
+
     // --- Shared Modal Logic ---
     const errorModal = document.getElementById('errorModal');
     const errorModalMessage = document.getElementById('errorModalMessage');
@@ -69,7 +121,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         let phoneMode = 'phone'; // 'phone', 'whatsapp', 'telegram'
         if (type === 'phone') {
             const inputLabel = document.getElementById('inputLabel');
-            const inputField = document.getElementById('inputField');
 
             document.querySelectorAll('.phone-mode-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -102,20 +153,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Sanitize phone numbers (remove non-digits)
             if (type === 'phone') {
                 value = value.replace(/\D/g, '');
-                if (value.length < 7) {
-                    errorMsg.classList.remove('hidden');
-                    inputField.classList.add('border-red-500');
-                    return;
-                }
             }
 
-            // Validation
-            let isValid = false;
-            if (type === 'email') {
-                isValid = isValidEmail(value);
-            } else {
-                isValid = value.length >= 7; // Already sanitized
-            }
+            const isValid = type === 'email' ? isValidEmail(value) : isValidPhone(value);
 
             if (!isValid) {
                 errorMsg.classList.remove('hidden');
@@ -148,35 +188,31 @@ document.addEventListener('DOMContentLoaded', async () => {
                     })
                 });
 
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    console.error('API Error Details:', errorData);
-                    throw new Error(errorData.error || 'API Error');
-                }
-                const { id } = await response.json();
+                const data = await response.json().catch(() => ({}));
 
-                // 3. Redirect to success
-                sessionStorage.setItem('shortId', id);
+                if (!response.ok) {
+                    throw new Error(data.error || 'Could not create the link. Please try again.');
+                }
+
+                sessionStorage.setItem('shortId', data.id);
                 sessionStorage.setItem('originalValue', value);
                 sessionStorage.setItem('type', finalType);
+                sessionStorage.setItem('deleteToken', data.deleteToken || '');
                 window.location.href = '/success.html';
 
             } catch (error) {
                 showErrorModal('Error generating link: ' + error.message);
                 loadingIndicator.classList.add('hidden');
                 generatorForm.classList.remove('hidden');
+                // Turnstile tokens are single-use; issue a fresh one for the retry.
+                resetTurnstile();
             }
         });
 
         // Real-time validation
         inputField.addEventListener('input', () => {
             const value = inputField.value.trim();
-            let isValid = false;
-            if (type === 'email') {
-                isValid = isValidEmail(value);
-            } else {
-                isValid = value.length >= 7;
-            }
+            const isValid = type === 'email' ? isValidEmail(value) : isValidPhone(value);
 
             if (value && !isValid) {
                 errorMsg.classList.remove('hidden');
@@ -199,8 +235,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             shortId = urlParams.get('id');
         }
 
-        console.log('Unlock page - shortId:', shortId);
-
         if (!shortId) {
             document.getElementById('captchaSection').classList.add('hidden');
             document.getElementById('errorSection').classList.remove('hidden');
@@ -208,19 +242,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        // Hide CAPTCHA if not required (localhost)
-        if (!CAPTCHA_REQUIRED) {
-            const captchaWidget = document.querySelector('.cf-turnstile');
-            if (captchaWidget) {
-                captchaWidget.style.display = 'none';
-            }
-        }
-
         const unlockBtn = document.getElementById('unlockBtn');
 
         unlockBtn.addEventListener('click', async () => {
-            console.log('Unlock button clicked, CAPTCHA_REQUIRED:', CAPTCHA_REQUIRED, 'turnstileToken:', turnstileToken);
-
             if (CAPTCHA_REQUIRED && !turnstileToken) {
                 showErrorModal('Please complete the CAPTCHA verification.');
                 return;
@@ -230,21 +254,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('loadingSection').classList.remove('hidden');
 
             try {
-                // Decrypt server-side
-                console.log('Decrypting via API:', `/api/decrypt/${shortId}`);
-                const response = await fetch(`/api/decrypt/${shortId}`, {
+                const response = await fetch(`/api/decrypt/${encodeURIComponent(shortId)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ captchaToken: turnstileToken })
                 });
 
+                const data = await response.json().catch(() => ({}));
+
                 if (!response.ok) {
-                    const error = await response.json();
-                    throw new Error(error.error || 'Failed to decrypt');
+                    throw new Error(data.error || 'This link could not be opened.');
                 }
 
-                const { value, type } = await response.json();
-                console.log('Decrypted value:', value, 'Type:', type);
+                const { value, type } = data;
 
                 // Show Result
                 document.getElementById('loadingSection').classList.add('hidden');
@@ -256,15 +278,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 // Configure Action Button
                 const actionBtn = document.getElementById('actionBtn');
-                const actionIcon = document.getElementById('actionIcon');
                 const actionText = document.getElementById('actionText');
 
                 if (type === 'whatsapp') {
                     actionText.textContent = 'Open WhatsApp';
-                    actionBtn.onclick = () => window.open(`https://wa.me/${value.replace(/\D/g, '')}`, '_blank');
+                    actionBtn.onclick = () => window.open(`https://wa.me/${value.replace(/\D/g, '')}`, '_blank', 'noopener');
                 } else if (type === 'telegram') {
                     actionText.textContent = 'Open Telegram';
-                    actionBtn.onclick = () => window.open(`https://t.me/${value.replace(/\D/g, '')}`, '_blank');
+                    actionBtn.onclick = () => window.open(`https://t.me/${value.replace(/\D/g, '')}`, '_blank', 'noopener');
                 } else {
                     // Email or Phone (Copy mode)
                     actionText.textContent = 'Copy to Clipboard';
@@ -276,7 +297,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
             } catch (error) {
-                console.error('Unlock error:', error);
                 document.getElementById('loadingSection').classList.add('hidden');
                 document.getElementById('errorSection').classList.remove('hidden');
                 document.getElementById('errorMessage').textContent = error.message;
@@ -290,8 +310,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const shortId = sessionStorage.getItem('shortId');
         const originalValue = sessionStorage.getItem('originalValue');
         const type = sessionStorage.getItem('type');
+        const deleteToken = sessionStorage.getItem('deleteToken');
 
-        if (!shortId) {
+        if (!shortId || !originalValue) {
             window.location.href = '/';
             return;
         }
@@ -310,21 +331,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Setup "Test Link" button
         document.getElementById('testLinkBtn').href = `/u/${shortId}`;
 
-        // Generate masked value (e.g., k......@example.com or +1 555 *** ****) 
-        function maskValue(value, type) {
-            if (type === 'email') {
-                const [local, domain] = value.split('@');
-                return `${local[0]}......@${domain}`;
-            } else {
-                // Phone masking
-                const digits = value.replace(/\D/g, '');
-                if (digits.length > 6) {
-                    return value.substring(0, value.length - 6) + ' *** ****';
-                }
-                return '*** ****';
-            }
-        }
-
         const maskedValue = maskValue(originalValue, type);
         document.getElementById('maskedValue').textContent = maskedValue;
         document.getElementById('typeLabel').textContent = type === 'email' ? 'Email' : 'Phone Number';
@@ -337,6 +343,47 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('plain-code-1').textContent = plainCode;
         document.getElementById('html-code-1').textContent = htmlCode;
         document.getElementById('popup-code').textContent = popupCode;
+
+        // --- Delete token ---
+        // Shown only here, and only once: the server stores a hash, so it cannot
+        // be recovered later. Losing it means the link can no longer be revoked.
+        const deleteSection = document.getElementById('deleteSection');
+        if (deleteSection && deleteToken) {
+            deleteSection.classList.remove('hidden');
+            document.getElementById('deleteTokenDisplay').textContent = deleteToken;
+
+            document.getElementById('copyDeleteTokenBtn').addEventListener('click', async function () {
+                await navigator.clipboard.writeText(deleteToken);
+                const original = this.textContent;
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = original, 2000);
+            });
+
+            const deleteBtn = document.getElementById('deleteLinkBtn');
+            deleteBtn.addEventListener('click', async () => {
+                if (!confirm('Permanently delete this link? Anyone you have already shared it with will no longer be able to open it. This cannot be undone.')) {
+                    return;
+                }
+
+                deleteBtn.disabled = true;
+                try {
+                    const response = await fetch(`/api/delete/${encodeURIComponent(shortId)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ deleteToken })
+                    });
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Could not delete the link.');
+                    }
+                    document.getElementById('deleteStatus').textContent = 'This link has been permanently deleted.';
+                    deleteBtn.classList.add('hidden');
+                } catch (error) {
+                    deleteBtn.disabled = false;
+                    showErrorModal('Error deleting link: ' + error.message);
+                }
+            });
+        }
 
         // Tab switching for Option 1
         document.querySelectorAll('.code-tab-btn-1').forEach(btn => {
@@ -373,6 +420,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Download button
         document.getElementById('downloadBtn').addEventListener('click', () => {
+            const deleteSectionText = deleteToken
+                ? `Delete Token (keep this private — it is shown only once):
+${deleteToken}
+
+To permanently delete this link later:
+curl -X POST ${window.location.origin}/api/delete/${shortId} \\
+  -H "Content-Type: application/json" \\
+  -d '{"deleteToken":"${deleteToken}"}'
+`
+                : '';
+
             const content = `AntiScrape Protected Link
 Generated: ${new Date().toLocaleString()}
 
@@ -382,6 +440,7 @@ ${fullUrl}
 Original ${type === 'email' ? 'Email' : 'Phone Number'}:
 ${originalValue}
 
+${deleteSectionText}
 Code Examples:
 --------------
 
@@ -417,6 +476,33 @@ Generated by AntiScrape (antiscrape.xyz)
     }
 });
 
+// ============================================================================
+// SHARED HELPERS
+// ============================================================================
+
 function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/** Mirrors the server rule: 7-15 digits (E.164 allows at most 15). */
+function isValidPhone(value) {
+    const digits = String(value).replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+}
+
+/** Build a display-only preview, e.g. k......@example.com or +1 555 *** ****. */
+function maskValue(value, type) {
+    if (!value) return '';
+
+    if (type === 'email') {
+        const [local, domain] = value.split('@');
+        if (!domain) return value;
+        return `${local.charAt(0)}......@${domain}`;
+    }
+
+    const digits = value.replace(/\D/g, '');
+    if (digits.length > 6) {
+        return value.substring(0, value.length - 6) + ' *** ****';
+    }
+    return '*** ****';
 }

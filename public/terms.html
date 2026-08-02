@@ -98,9 +98,14 @@
                 <h2 class="text-2xl font-semibold text-gray-900 mb-4">4. Data Storage and Security</h2>
                 <p class="text-gray-700 leading-relaxed">
                     We store only encrypted data in our database. Your original email addresses and phone numbers are
-                    encrypted using AES-256-GCM before storage. We do not store, log, or have access to your unencrypted
-                    contact information. Links generated through our service do not expire and remain active
-                    indefinitely.
+                    encrypted using AES-256-GCM before storage, and we never write them to our database or our logs in
+                    unencrypted form. Decryption happens on our servers at the moment a visitor passes the CAPTCHA on
+                    your link, which means we hold the encryption key and are technically capable of decrypting stored
+                    values. We do not do so outside of serving your links.
+                </p>
+                <p class="text-gray-700 leading-relaxed mt-3">
+                    Links generated through our service do not expire and remain active indefinitely. You can delete a
+                    link at any time using the delete token issued when you created it.
                 </p>
             </section>
 
@@ -159,11 +164,12 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="max-w-7xl mx-auto px-6 py-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
+                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
                 <div class="flex items-center gap-6 text-sm">
                     <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
                     <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
                     <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
                 </div>
                 <div class="text-sm text-gray-500">
                     Powered by <a href="https://elandio.com" target="_blank" 

@@ -221,6 +221,31 @@
             </button>
         </div>
 
+        <!-- Delete Token -->
+        <div id="deleteSection" class="hidden bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Revoking This Link</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                Your link does not expire. If you ever need to take it offline, you can do so with the delete token
+                below. Save it now &mdash; it is shown only once and cannot be recovered afterwards. It is also
+                included in the downloaded file above.
+            </p>
+            <div class="flex flex-col md:flex-row gap-3 mb-4">
+                <div
+                    class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 font-mono text-sm text-gray-800 break-all flex items-center">
+                    <span id="deleteTokenDisplay"></span>
+                </div>
+                <button id="copyDeleteTokenBtn"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300 whitespace-nowrap">
+                    Copy Token
+                </button>
+            </div>
+            <button id="deleteLinkBtn"
+                class="text-sm text-red-600 hover:text-red-700 font-semibold hover:underline disabled:opacity-50">
+                Delete this link permanently
+            </button>
+            <p id="deleteStatus" class="text-sm text-gray-600 mt-2"></p>
+        </div>
+
         <div class="text-center">
             <a href="/" class="text-gray-500 hover:text-gray-900 font-medium transition">Create Another Link</a>
         </div>
@@ -231,11 +256,12 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="max-w-7xl mx-auto px-6 py-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2025 AntiScrape. All rights reserved.</div>
+                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
                 <div class="flex items-center gap-6 text-sm">
                     <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
                     <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
                     <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
+                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
                 </div>
                 <div class="text-sm text-gray-500">
                     Powered by <a href="https://elandio.com" target="_blank" 
@@ -245,8 +271,6 @@
         </div>
     </footer>
 
-    <!-- Crypto Utilities -->
-    <script src="/crypto.js"></script>
     <!-- Site Logic -->
     <script src="/site.js"></script>
 
