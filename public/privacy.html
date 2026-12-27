@@ -1,225 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - AntiScrape</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | AntiScrape</title>
+  <meta name="description" content="What AntiScrape stores, what it does not, and how to have it erased.">
+  <link rel="canonical" href="https://antiscrape.xyz/privacy">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AntiScrape">
+  <meta property="og:url" content="https://antiscrape.xyz/privacy">
+  <meta property="og:title" content="Privacy policy | AntiScrape">
+  <meta property="og:description" content="What AntiScrape stores, what it does not, and how to have it erased.">
+  <meta property="og:image" content="https://antiscrape.xyz/favicon.png">
+  <meta name="twitter:card" content="summary">
+
+  <meta name="theme-color" content="#0f4a3f">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/foil.js?v=3" defer></script>
+  <script src="/site.js?v=3" defer></script>
 </head>
-
-<body class="bg-gray-50">
- <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 p-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-            <div class="flex items-center justify-between">
-                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">
-                    <img src="assets/logo.svg" alt="AntiScrape" class="h-12 w-auto -mt-6 -mb-6">
-                </a>
-
-                <!-- Desktop Navigation -->
-                <div class="hidden md:flex gap-6">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-
-                <!-- Mobile Hamburger Button -->
-                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Mobile Menu -->
-            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-                <div class="flex flex-col gap-4">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Content -->
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-        <h1 class="text-4xl font-bold text-gray-900 mb-8">Privacy Policy</h1>
-
-        <div class="bg-white rounded-lg shadow-sm p-8 space-y-6">
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">1. Information We Collect</h2>
-                <p class="text-gray-700 leading-relaxed mb-3">
-                    AntiScrape is designed with privacy as a core principle. We collect minimal information:
-                </p>
-                <ul class="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                    <li><strong>Encrypted Contact Information</strong>: Your email addresses and phone numbers are
-                        encrypted using AES-256-GCM encryption before being stored in our database</li>
-                    <li><strong>Link Metadata</strong>: Link type (email, phone, WhatsApp, Telegram) and creation
-                        timestamp</li>
-                    <li><strong>Analytics Data</strong>: Anonymous event data (link generation and unlock events)
-                        without personally identifiable information</li>
-                    <li><strong>IP Addresses</strong>: Temporarily used for rate limiting to prevent abuse; not stored
-                        long-term</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">2. How We Use Your Information</h2>
-                <p class="text-gray-700 leading-relaxed mb-3">We use collected information to:</p>
-                <ul class="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                    <li>Provide the encryption and link generation service</li>
-                    <li>Prevent abuse through rate limiting and CAPTCHA verification</li>
-                    <li>Generate anonymous usage statistics</li>
-                    <li>Improve service performance and reliability</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">3. Data Security</h2>
-                <p class="text-gray-700 leading-relaxed mb-3">
-                    We implement industry-standard security measures:
-                </p>
-                <ul class="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                    <li><strong>AES-256-GCM Encryption</strong>: All contact information is encrypted server-side before
-                        storage</li>
-                    <li><strong>Secure Key Management</strong>: Encryption keys are stored in environment variables,
-                        never in code or database</li>
-                    <li><strong>CAPTCHA Protection</strong>: Cloudflare Turnstile prevents automated abuse</li>
-                    <li><strong>Rate Limiting</strong>: 10 unlock requests and 20 link creations per minute per IP
-                        address. To count requests we store your IP address in a short-lived counter that is
-                        automatically deleted after the one-minute window ends. It is never linked to a specific link
-                        or to the contact details it protects.</li>
-                    <li><strong>HTTPS</strong>: All data transmission is encrypted via TLS</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">4. What We DON'T Do</h2>
-                <p class="text-gray-700 leading-relaxed mb-3">
-                    We are committed to your privacy:
-                </p>
-                <ul class="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                    <li>We do NOT store your unencrypted email addresses or phone numbers</li>
-                    <li>We do NOT log or track which specific links you unlock</li>
-                    <li>We do NOT sell, rent, or share your data with third parties</li>
-                    <li>We do NOT use tracking cookies or analytics that identify individual users</li>
-                    <li>We do NOT require account creation</li>
-                    <li>We do NOT retain IP addresses beyond the one-minute rate limiting window described above</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">5. Data Retention</h2>
-                <p class="text-gray-700 leading-relaxed">
-                    Links do not expire. We deliberately do not delete links automatically, so that a link you have
-                    published on a website or in a document keeps working for as long as you need it.
-                </p>
-                <p class="text-gray-700 leading-relaxed mt-3">
-                    You stay in control of removal. When you create a link we issue a one-time delete token. You can
-                    use it at any time, at <a href="/revoke.html" class="text-blue-600 hover:underline">antiscrape.xyz/revoke</a>,
-                    to permanently erase the link and the encrypted data behind it. The token is shown to you only once
-                    and we store only a hash of it, so we are unable to recover it for you. If you have lost your token
-                    and need a link taken down, contact us.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">6. Third-Party Services</h2>
-                <p class="text-gray-700 leading-relaxed mb-3">
-                    We use the following third-party services:
-                </p>
-                <ul class="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                    <li><strong>Cloudflare</strong>: Hosting, CDN, and Turnstile CAPTCHA service</li>
-                    <li><strong>Cloudflare D1</strong>: Database for storing encrypted data</li>
-                </ul>
-                <p class="text-gray-700 leading-relaxed mt-3">
-                    These services have their own privacy policies. We recommend reviewing Cloudflare's privacy policy
-                    at <a href="https://www.cloudflare.com/privacypolicy/" target="_blank"
-                        class="text-blue-600 hover:underline">cloudflare.com/privacypolicy</a>.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">7. Your Rights</h2>
-                <p class="text-gray-700 leading-relaxed">
-                    The email addresses and phone numbers protected by this service are personal data. We hold them in
-                    encrypted form, and we hold the key, so we treat them as personal data under the GDPR and similar
-                    laws &mdash; encryption protects that data, but it does not remove our responsibility for it.
-                </p>
-                <p class="text-gray-700 leading-relaxed mt-3">
-                    You can erase a link and its encrypted contents yourself, at any time, using the delete token
-                    issued when the link was created. If you have lost the token, or you are asking us to remove
-                    contact details of yours that somebody else protected, contact us through our contact page and we
-                    will delete the record. Because we do not require accounts, please include the link URL so we can
-                    identify which record to remove.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">8. Children's Privacy</h2>
-                <p class="text-gray-700 leading-relaxed">
-                    Our Service is not directed to children under 13. We do not knowingly collect information from
-                    children under 13.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">9. Changes to Privacy Policy</h2>
-                <p class="text-gray-700 leading-relaxed">
-                    We may update this Privacy Policy from time to time. We will notify users of significant changes by
-                    updating the "Last updated" date below.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-semibold text-gray-900 mb-4">10. Contact Us</h2>
-                <p class="text-gray-700 leading-relaxed">
-                    If you have questions about this Privacy Policy, please contact us through our <a
-                        href="/contact.html" class="text-blue-600 hover:underline">contact page</a>.
-                </p>
-            </section>
-
-            <p class="text-sm text-gray-500 mt-8 pt-6 border-t border-gray-200">
-                Last updated: December 2, 2025
-            </p>
-        </div>
-
-        <div class="mt-8 text-center">
-            <a href="/" class="text-blue-600 hover:underline">← Back to Home</a>
-        </div>
+<body class="legal">
+<header class="top">
+<div class="rose" aria-hidden="true"><img src="/assets/shield-white.svg" alt=""></div>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="/"><img src="/assets/logo-white.svg" alt="AntiScrape home" width="1326" height="303"></a>
+  <a class="far" href="/mailhider/">Hide an email</a>
+  <a class="far" href="/phonehider/">Hide a phone number</a>
+  <a href="/#how">How it works</a>
+  <a class="far" href="/revoke">Delete a link</a>
+</nav>
+  <div class="intro">
+    <h1>Privacy policy</h1>
+    <p>Last updated: December 26, 2026</p>
+  </div>
+</header>
+<main class="prose">
+  <section>
+    <h2>1. Information We Collect</h2>
+    <div>
+      <p>AntiScrape is designed with privacy as a core principle. We collect minimal information:</p>
+      <ul>
+      <li><strong>Encrypted Contact Information</strong>: Your email addresses and phone numbers are encrypted using AES-256-GCM encryption before being stored in our database</li>
+      <li><strong>Link Metadata</strong>: Link type (email, phone, WhatsApp, Telegram) and creation timestamp</li>
+      <li><strong>Analytics Data</strong>: Anonymous counts of links created, unlocked and deleted, by link type and time, without the link ID or any personally identifiable information. We also use Cloudflare Web Analytics to count page visits, which works without cookies</li>
+      <li><strong>IP Addresses</strong>: Stored in short-lived counters for rate limiting, to prevent abuse</li>
+      </ul>
     </div>
-
-   
-   <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 py-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
-                <div class="flex items-center gap-6 text-sm">
-                    <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
-                    <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
-                    <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
-                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
-                </div>
-                <div class="text-sm text-gray-500">
-                    Powered by <a href="https://elandio.com" target="_blank" 
-                        class="text-brand hover:text-brand-dark font-semibold transition">Elandio</a>
-                </div>
-            </div>
-        </div>
-    </footer>
+  </section>
+  <section>
+    <h2>2. How We Use Your Information</h2>
+    <div>
+      <p>We use collected information to:</p>
+      <ul>
+      <li>Provide the encryption and link generation service</li>
+      <li>Prevent abuse through rate limiting and CAPTCHA verification</li>
+      <li>Generate anonymous usage statistics</li>
+      <li>Improve service performance and reliability</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2>3. Data Security</h2>
+    <div>
+      <p>We implement industry-standard security measures:</p>
+      <ul>
+      <li><strong>AES-256-GCM Encryption</strong>: All contact information is encrypted server-side before storage</li>
+      <li><strong>Secure Key Management</strong>: Encryption keys are stored in environment variables, never in code or database</li>
+      <li><strong>CAPTCHA Protection</strong>: Cloudflare Turnstile prevents automated abuse</li>
+      <li><strong>Rate Limiting</strong>: 10 unlock requests and 20 link creations per minute per IP address. To count requests we store your IP address in a counter that stops being used after one minute. Expired counters are deleted by an automatic clean-up that runs as the service is used, so how soon depends on how busy it is. The counters are never linked to a specific link or to the contact details it protects.</li>
+      <li><strong>HTTPS</strong>: All data transmission is encrypted via TLS</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2>4. What We DON'T Do</h2>
+    <div>
+      <p>We are committed to your privacy:</p>
+      <ul>
+      <li>We do NOT store your unencrypted email addresses or phone numbers</li>
+      <li>We do NOT log or track which specific links you unlock</li>
+      <li>We do NOT sell or rent your data, and we share it only with the service providers listed in section 6, who help us run the Service</li>
+      <li>We do NOT use tracking cookies or analytics that identify individual users</li>
+      <li>We do NOT require account creation</li>
+      <li>We do NOT use IP addresses for anything except the rate limiting described above and the Cloudflare CAPTCHA check</li>
+      </ul>
+    </div>
+  </section>
+  <section>
+    <h2>5. Data Retention</h2>
+    <div>
+      <p>Links do not expire. We deliberately do not delete links automatically, so that a link you have published on a website or in a document keeps working for as long as you need it.</p>
+      <p>You stay in control of removal. When you create a link we issue a one-time delete token. You can use it at any time, at <a href="/revoke">antiscrape.xyz/revoke</a>, to permanently erase the link and the encrypted data behind it. The token is shown to you only once and we store only a hash of it, so we are unable to recover it for you. If you have lost your token and need a link taken down, contact us.</p>
+    </div>
+  </section>
+  <section>
+    <h2>6. Third-Party Services</h2>
+    <div>
+      <p>We use the following third-party services:</p>
+      <ul>
+      <li><strong>Cloudflare</strong>: Hosting, CDN, Turnstile CAPTCHA service and Web Analytics</li>
+      <li><strong>Cloudflare D1</strong>: Database for storing encrypted data</li>
+      <li><strong>Google Fonts</strong>: Supplies the typeface used on this site. Your browser requests it from Google, which means Google receives your IP address</li>
+      </ul>
+      <p>These services have their own privacy policies. We recommend reviewing Cloudflare's privacy policy at <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a> and Google&rsquo;s at <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
+    </div>
+  </section>
+  <section>
+    <h2>7. Your Rights</h2>
+    <div>
+      <p>The email addresses and phone numbers protected by this service are personal data. We hold them in encrypted form, and we hold the key, so we treat them as personal data under the GDPR and similar laws &mdash; encryption protects that data, but it does not remove our responsibility for it.</p>
+      <p>You can erase a link and its encrypted contents yourself, at any time, using the delete token issued when the link was created. If you have lost the token, or you are asking us to remove contact details of yours that somebody else protected, contact us through our contact page and we will delete the record. Because we do not require accounts, please include the link URL so we can identify which record to remove.</p>
+    </div>
+  </section>
+  <section>
+    <h2>8. Children's Privacy</h2>
+    <div>
+      <p>Our Service is not directed to children under 13. We do not knowingly collect information from children under 13.</p>
+    </div>
+  </section>
+  <section>
+    <h2>9. Changes to Privacy Policy</h2>
+    <div>
+      <p>We may update this Privacy Policy from time to time. We will notify users of significant changes by updating the "Last updated" date above.</p>
+    </div>
+  </section>
+  <section>
+    <h2>10. Contact Us</h2>
+    <div>
+      <p>If you have questions about this Privacy Policy, please contact us through our <a href="/contact">contact page</a>.</p>
+    </div>
+  </section>
+</main>
+<footer class="slim">
+  <span>Made by <a href="https://elandio.com">Elandio</a></span>
+  <a href="/mailhider/">Hide an email</a><a href="/phonehider/">Hide a phone number</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/elandio-com/AntiScrape">Source</a>
+</footer>
 </body>
-
 </html>

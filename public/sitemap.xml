@@ -7,47 +7,47 @@
     <!-- Home Page -->
     <url>
         <loc>https://antiscrape.xyz/</loc>
-        <lastmod>2025-12-03</lastmod>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
 
-    <!-- MailHider -->
+    <!-- Hide an email -->
     <url>
         <loc>https://antiscrape.xyz/mailhider/</loc>
-        <lastmod>2025-12-03</lastmod>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
 
-    <!-- PhoneHider -->
+    <!-- Hide a phone number -->
     <url>
         <loc>https://antiscrape.xyz/phonehider/</loc>
-        <lastmod>2025-12-03</lastmod>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
 
     <!-- Contact -->
     <url>
-        <loc>https://antiscrape.xyz/contact.html</loc>
-        <lastmod>2025-12-03</lastmod>
+        <loc>https://antiscrape.xyz/contact</loc>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
 
     <!-- Terms of Service -->
     <url>
-        <loc>https://antiscrape.xyz/terms.html</loc>
-        <lastmod>2025-12-03</lastmod>
+        <loc>https://antiscrape.xyz/terms</loc>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
 
     <!-- Privacy Policy -->
     <url>
-        <loc>https://antiscrape.xyz/privacy.html</loc>
-        <lastmod>2025-12-03</lastmod>
+        <loc>https://antiscrape.xyz/privacy</loc>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>

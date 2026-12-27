@@ -9,9 +9,9 @@
 # loosen it. So every host any page needs must be listed here globally, which is
 # the reason to keep that list as short as possible.
 #
-# The only remaining third-party script hosts are Tailwind's CDN and Turnstile.
-# Dropping 'unsafe-inline' requires self-hosting Tailwind as built CSS, which
-# would mean adding a build step to this otherwise build-free project.
+# The only remaining third-party script hosts are Turnstile and Cloudflare Web
+# Analytics. The pages themselves contain no inline scripts; 'unsafe-inline' stays
+# in script-src because Cloudflare's Bot Fight Mode injects one at the edge.
 
 /*
   X-Frame-Options: SAMEORIGIN
@@ -20,7 +20,7 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; form-action 'self'; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; form-action 'self'; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests
 
 # These filenames are not content-hashed, and the HTML that loads them is always
 # served fresh. Without this they were cached for 4 hours, so after a deploy a
@@ -31,6 +31,12 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /config.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/foil.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/styles.css
   Cache-Control: public, max-age=0, must-revalidate
 
 # The unlock page renders decrypted contact details. Keep it out of caches and
@@ -44,6 +50,22 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
+# The success page shows the delete token and the value being protected. Pages
+# serves these extensionless and 308-redirects the .html form, so the rule must
+# match the extensionless path — both are listed in case anyone links the old one.
+/success
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
 /success.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+# The revoke page takes a delete token as input.
+/revoke
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/revoke.html
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

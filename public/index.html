@@ -1,329 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AntiScrape - Protect Your Contact Info from Bots & Scrapers</title>
-  <meta name="description"
-    content="Protect your email and phone number from bots, scrapers, and spammers. Generate secure, encrypted short links for free with 256-bit AES encryption.">
-  <meta name="keywords"
-    content="email protection, phone protection, anti-scraping, bot protection, email hider, phone hider, spam prevention">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AntiScrape: hide your email and phone number from bots</title>
+  <meta name="description" content="Swap your email or phone number for a link. People pass a quick check and see it. Scrapers find nothing to copy. Free, open source, no account.">
+  <link rel="canonical" href="https://antiscrape.xyz/">
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AntiScrape">
   <meta property="og:url" content="https://antiscrape.xyz/">
-  <meta property="og:title" content="AntiScrape - Protect Your Contact Info from Bots">
-  <meta property="og:description"
-    content="Protect your email and phone number from bots with 256-bit AES encryption. Free, secure, and client-side.">
+  <meta property="og:title" content="AntiScrape: hide your email and phone number from bots">
+  <meta property="og:description" content="Swap your email or phone number for a link. People pass a quick check and see it. Scrapers find nothing to copy. Free, open source, no account.">
   <meta property="og:image" content="https://antiscrape.xyz/favicon.png">
+  <meta name="twitter:card" content="summary">
 
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://antiscrape.xyz/">
-  <meta property="twitter:title" content="AntiScrape - Protect Your Contact Info from Bots">
-  <meta property="twitter:description"
-    content="Protect your email and phone number from bots with 256-bit AES encryption.">
-  <meta property="twitter:image" content="https://antiscrape.xyz/favicon.png">
-
-  <!-- Schema.org markup -->
+  <meta name="theme-color" content="#0f4a3f">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
+  <link rel="stylesheet" href="/styles.css?v=3">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "AntiScrape",
-    "description": "Protect your email and phone number from bots, scrapers, and spammers with secure encrypted links.",
-    "url": "https://antiscrape.xyz",
     "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
     },
-    "featureList": "256-bit AES Encryption, Client-Side Processing, Zero Data Storage, Free Forever"
+    "description": "Swap your email or phone number for a link. People pass a quick check and see it. Scrapers find nothing to copy. Free, open source, no account.",
+    "url": "https://antiscrape.xyz/",
+    "featureList": [
+      "Links that hide an email address or phone number",
+      "WhatsApp and Telegram links",
+      "CAPTCHA check before anything is shown",
+      "AES-256-GCM encryption on the server",
+      "Delete token for every link",
+      "Open source under the AGPL"
+    ]
   }
   </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="icon" href="/favicon.png" type="image/png">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { 'brand': '#6366f1', 'brand-dark': '#4f46e5' },
-          fontFamily: { 'sans': ['Inter', 'sans-serif'], 'display': ['Playfair Display', 'serif'] }
-        }
-      }
-    }
-  </script>
-  <style>
-    @keyframes float {
-
-      0%,
-      100% {
-        transform: translateY(0px);
-      }
-
-      50% {
-        transform: translateY(-20px);
-      }
-    }
-
-    .float-animation {
-      animation: float 6s ease-in-out infinite;
-    }
-  </style>
+  <!-- config.js must load before Turnstile so the onload callback exists. -->
+  <script src="/config.js?v=2"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" async defer></script>
+  <script src="/foil.js?v=3" defer></script>
+  <script src="/site.js?v=3" defer></script>
 </head>
-
-<body class="bg-gray-50 font-sans">
-  <!-- Navigation -->
-  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 p-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-            <div class="flex items-center justify-between">
-                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">
-                    <img src="assets/logo.svg" alt="AntiScrape" class="h-12 w-auto -mt-6 -mb-6">
-                </a>
-
-                <!-- Desktop Navigation -->
-                <div class="hidden md:flex gap-6">
-                    <a href="/" class="text-brand font-semibold">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-
-                <!-- Mobile Hamburger Button -->
-                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Mobile Menu -->
-            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-                <div class="flex flex-col gap-4">
-                    <a href="/" class="text-brand font-semibold">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-            </div>
+<body>
+<!-- Sample addresses below are part of the page: keep Cloudflare from rewriting them. -->
+<!--email_off-->
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="/"><img src="/assets/logo-white.svg" alt="AntiScrape home" width="1326" height="303"></a>
+  <a class="far" href="/mailhider/">Hide an email</a>
+  <a class="far" href="/phonehider/">Hide a phone number</a>
+  <a href="/#how">How it works</a>
+  <a class="far" href="/revoke">Delete a link</a>
+</nav>
+<main>
+<section class="hero" id="make">
+  <div class="rose" aria-hidden="true"><img src="/assets/shield-white.svg" alt=""></div>
+  <h1><span id="noun">Your email</span>,<br>for people only</h1>
+  <div class="note">
+    <div class="left">
+      <form id="generatorForm" data-kind="email" novalidate>
+        <p>Share a link in place of your address. People pass a quick check to see it. Scrapers find nothing to copy.</p>
+        <fieldset class="kinds"><legend class="sr">What are you hiding?</legend>
+          <label><input type="radio" name="kind" value="email" checked>Email</label>
+          <label><input type="radio" name="kind" value="phone">Phone</label>
+          <label><input type="radio" name="kind" value="whatsapp">WhatsApp</label>
+          <label><input type="radio" name="kind" value="telegram">Telegram</label>
+        </fieldset>
+        <div class="field">
+          <label for="inputField" id="inputLabel">Your email address</label>
+          <input id="inputField" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="errorMsg">
         </div>
-    </nav>
-
-  <!-- Hero Section -->
-  <div class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-20">
-    <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
-      <div class="inline-block mb-6 px-4 py-2 bg-brand/10 border border-brand/20 rounded-full">
-        <span class="text-sm font-semibold text-brand">🔒 100% Private • 100% Free</span>
-      </div>
-      <h1 class="text-6xl md:text-7xl font-bold font-display text-gray-900 mb-6 tracking-tight">
-        Stop the <span class="text-brand">Spam</span>.
-      </h1>
-      <p class="text-xl text-gray-600 max-w-2xl mx-auto mb-12 leading-relaxed">
-        Bots scrape the web for emails and phone numbers to sell to spammers. Protect your contact info with
-        military-grade encryption and short, shareable links.
-      </p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/mailhider/"
-          class="bg-brand hover:bg-brand-dark text-white font-semibold px-8 py-4 rounded-xl transition-all shadow-lg shadow-brand/30 hover:shadow-xl hover:shadow-brand/40 transform hover:-translate-y-0.5">
-          Protect Email →
-        </a>
-        <a href="/phonehider/"
-          class="bg-white hover:bg-gray-50 text-brand font-semibold px-8 py-4 rounded-xl transition-all border-2 border-brand shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-          Protect Phone →
-        </a>
+        <div class="cf-turnstile" data-lazy></div>
+        <p class="err" id="errorMsg" role="alert" hidden></p>
+        <button class="btn push" id="submitBtn">Hide my email</button>
+        <p class="small">Free, no account. Links last until you delete them.</p>
+      </form>
+      <div id="done" hidden>
+        <div><p class="small">Your link</p><p class="linkout" id="generatedLink" tabindex="-1"></p></div>
+        <button class="btn" id="copyLinkBtn">Copy link</button>
+        <button class="btn line" id="copyHtmlBtn">Copy as HTML</button>
+        <div class="token push"><p class="small">Delete token. Save it now, it&rsquo;s shown only once.<code id="deleteTokenDisplay"></code></p><button class="plain" id="copyDeleteTokenBtn">Copy</button></div>
+        <div class="foot-row"><a class="plain" href="/success">Embed codes and backup file</a><button class="plain" id="againBtn">Hide another</button></div>
       </div>
     </div>
-    <!-- Decorative Elements -->
-    <div
-      class="absolute top-20 left-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 float-animation">
-    </div>
-    <div
-      class="absolute bottom-20 right-10 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 float-animation"
-      style="animation-delay: 2s;"></div>
-  </div>
-
-  <!-- MailHider Section -->
-  <div class="max-w-7xl mx-auto px-6 py-20">
-    <div class="grid md:grid-cols-2 gap-12 items-center">
-      <div class="order-2 md:order-1">
-        <div class="inline-block mb-4 px-4 py-2 bg-blue-50 border border-blue-200 rounded-full">
-          <span class="text-sm font-semibold text-blue-700">📧 MailHider</span>
-        </div>
-        <h2 class="text-4xl font-bold font-display text-gray-900 mb-4">Hide Your Email from Scrapers</h2>
-        <p class="text-lg text-gray-600 mb-6">
-          Share your email safely on websites, portfolios, and social media without exposing it to bots. Generate
-          encrypted short links that only humans can unlock.
-        </p>
-        <ul class="space-y-3 mb-8">
-          <li class="flex items-start gap-3">
-            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span class="text-gray-700"><strong>AES-256 Encryption:</strong> Military-grade security, all
-              client-side</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span class="text-gray-700"><strong>Short Links:</strong> Clean URLs like antiscrape.xyz/u/abc12</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span class="text-gray-700"><strong>Zero Tracking:</strong> No analytics, no cookies, no data
-              collection</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span class="text-gray-700"><strong>Instant Generation:</strong> No signup, no waiting, completely
-              free</span>
-          </li>
-        </ul>
-        <a href="/mailhider/"
-          class="inline-flex items-center gap-2 text-brand font-semibold hover:gap-3 transition-all">
-          Try MailHider <span>→</span>
-        </a>
-      </div>
-      <div class="order-1 md:order-2 flex justify-center">
-         
-        <div
-          class="w-80 h-80">
-         <img src="assets/mailhider.svg" alt="mail hider logo"/>
-         
-        </div>
-      </div>
+    <div class="right">
+      <div class="window" id="window"><span class="value" id="printed">hello@example.com</span></div>
+      <div class="foot-row"><span id="hint">Sample. Scratch it to see the email.</span><button class="plain" id="toggle">Scratch it for me</button></div>
     </div>
   </div>
+</section>
 
-  <!-- PhoneHider Section -->
-  <div class="bg-white py-20">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <div class="flex justify-center">
-          <div
-          class="w-80 h-80">
-         <img src="assets/phonehider.svg" alt="phone hider logo"/>
-         
-        </div>
-        </div>
-        <div>
-          <div class="inline-block mb-4 px-4 py-2 bg-green-50 border border-green-200 rounded-full">
-            <span class="text-sm font-semibold text-green-700">📱 PhoneHider</span>
-          </div>
-          <h2 class="text-4xl font-bold font-display text-gray-900 mb-4">Secure Your Phone Number</h2>
-          <p class="text-lg text-gray-600 mb-6">
-            Generate protected links for your phone number with built-in support for WhatsApp and Telegram. Perfect for
-            freelancers, businesses, and anyone who values privacy.
-          </p>
-          <ul class="space-y-3 mb-8">
-            <li class="flex items-start gap-3">
-              <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-              </svg>
-              <span class="text-gray-700"><strong>WhatsApp Links:</strong> Direct wa.me links that open in
-                WhatsApp</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-              </svg>
-              <span class="text-gray-700"><strong>Telegram Support:</strong> Generate t.me links for Telegram
-                chats</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-              </svg>
-              <span class="text-gray-700"><strong>Same Security:</strong> AES-256 encryption for all phone
-                numbers</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-              </svg>
-              <span class="text-gray-700"><strong>One-Click Contact:</strong> Users click and connect instantly</span>
-            </li>
-          </ul>
-          <a href="/phonehider/"
-            class="inline-flex items-center gap-2 text-brand font-semibold hover:gap-3 transition-all">
-            Try PhoneHider <span>→</span>
-          </a>
-        </div>
-      </div>
-    </div>
+<section class="band bot" id="bot">
+  <div class="top-row"><h2>See your page the way a scraper does</h2>
+    <p>Paste your page source or your bio. Whatever a basic scraper would take lights up. It runs in this tab, so nothing you paste is sent anywhere.</p></div>
+  <div class="cols">
+    <div class="source"><pre id="scanGlow" aria-hidden="true"></pre><textarea id="scanSource" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Page source to check"></textarea></div>
+    <div class="haul"><p class="count" id="scanCount" aria-live="polite"></p><ul id="scanHaul"></ul><button class="btn" id="scanSwap">Preview with links</button><p class="small">The preview uses example links. Make your own above.</p></div>
   </div>
+</section>
 
-  <!-- Stats Section -->
-  <div class="bg-brand py-16">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
-        <div>
-          <div class="text-4xl font-bold mb-2">256-bit</div>
-          <div class="text-indigo-100">AES Encryption</div>
-        </div>
-        <div>
-          <div class="text-4xl font-bold mb-2">100%</div>
-          <div class="text-indigo-100">Client-Side</div>
-        </div>
-        <div>
-          <div class="text-4xl font-bold mb-2">0</div>
-          <div class="text-indigo-100">Data Stored</div>
-        </div>
-        <div>
-          <div class="text-4xl font-bold mb-2">Free</div>
-          <div class="text-indigo-100">Forever</div>
-        </div>
-      </div>
-    </div>
-  </div>
+<section class="band how" id="how">
+  <h2>What happens to your address</h2>
+  <ol class="steps">
+    <li><div class="window"><span class="value">hello@example.com</span></div><h3>You type it once</h3><p>It goes to our server over HTTPS, where it&rsquo;s encrypted with AES-256-GCM before it&rsquo;s saved.</p></li>
+    <li><div class="window" data-foil="[]"><span class="value">hello@example.com</span></div><h3>You share the link</h3><p>On your site, in your bio, in a PDF. The page holds a link, so there&rsquo;s nothing in it to collect.</p></li>
+    <li><div class="window" data-foil="[[0.02,0.3],[0.3,0.75],[0.36,0.25],[0.55,0.72],[0.62,0.3],[0.74,0.6]]"><span class="value">hello@example.com</span></div><h3>A person opens it</h3><p>They pass a Cloudflare check and see your address, or go straight to WhatsApp or Telegram.</p></li>
+  </ol>
+</section>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-gray-200 mt-auto">
-    <div class="max-w-7xl mx-auto px-6 py-8">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
-        <div class="flex items-center gap-6 text-sm">
-          <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
-          <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
-          <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
-          <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
-        </div>
-        <div class="text-sm text-gray-500">
-          Powered by <a href="https://elandio.com" target="_blank" 
-            class="text-brand hover:text-brand-dark font-semibold transition">Elandio</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Mobile Menu Toggle Script -->
-  <script>
-    document.getElementById('mobileMenuBtn').addEventListener('click', function () {
-      const mobileMenu = document.getElementById('mobileMenu');
-      mobileMenu.classList.toggle('hidden');
-    });
-  </script>
+<section class="band straight">
+  <h2>What it can and can&rsquo;t do</h2>
+  <ul class="facts">
+    <li><h3>It stops bulk collection</h3><p>Scripts that crawl pages and keep anything shaped like an address get a link, and a check they have to pass each time.</p></li>
+    <li><h3>It can&rsquo;t stop a person</h3><p>Anyone who opens your link can read your address, and could copy it or pass it on. Use it to cut spam, not to keep a secret.</p></li>
+    <li><h3>We hold the key</h3><p>We have to, or we couldn&rsquo;t show your address to your visitors. We store it encrypted, along with the link type, the date and a scrambled copy of your delete token.</p></li>
+    <li><h3>We don&rsquo;t follow you around</h3><p>No account and no tracking cookies. We count page visits and links made or opened, never which link. The <a href="/privacy">privacy policy</a> lists everything.</p></li>
+    <li><h3>You can check all of this</h3><p>The code is public under the AGPL. <a href="https://github.com/elandio-com/AntiScrape">Read it on GitHub</a>, or run your own copy.</p></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="rose" aria-hidden="true"><img src="/assets/shield-white.svg" alt=""></div>
+  <h2>Made by Elandio, a small web agency that builds focused tools</h2>
+  <a class="btn" href="https://elandio.com">Tell us what you need built</a>
+  <img class="sign" src="/assets/logo-white.svg" alt="" width="1326" height="303">
+  <nav aria-label="Footer"><a href="/mailhider/">Hide an email</a><a href="/phonehider/">Hide a phone number</a><a href="/revoke">Delete a link</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/elandio-com/AntiScrape">Source</a></nav>
+</footer>
+<!--/email_off-->
 </body>
-
 </html>

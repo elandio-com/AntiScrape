@@ -98,7 +98,7 @@ Never commit a secret key. `.dev.vars` is gitignored — keep it that way.
 ## Security
 
 Please **do not open a public issue for a vulnerability.** Report it privately
-through the contact page at <https://antiscrape.xyz/contact.html>, or via GitHub
+through the contact page at <https://antiscrape.xyz/contact>, or via GitHub
 private vulnerability reporting on this repository. Include reproduction steps
 and, if you have one, a proof of concept. We will confirm receipt and keep you
 updated on the fix.

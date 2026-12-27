@@ -19,7 +19,7 @@ a CAPTCHA. Values are encrypted server-side with AES-256-GCM.
 
 - Cloudflare Pages + Functions
 - Cloudflare D1 (SQLite)
-- Static frontend (Tailwind via CDN)
+- Static frontend: plain HTML, CSS and JavaScript, no build step
 
 ## Repo Layout
 

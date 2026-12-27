@@ -156,13 +156,15 @@ Quick hits:
 ```
 public/
 ├── index.html              # Landing page
-├── mailhider/index.html    # MailHider
-├── phonehider/index.html   # PhoneHider
+├── mailhider/index.html    # Hide an email
+├── phonehider/index.html   # Hide a phone number
 ├── u/index.html            # Universal unlock page
 ├── success.html            # Success page
 ├── contact.html            # Contact page
 ├── config.js               # Public front-end config (Turnstile site key)
 ├── site.js                 # Main JavaScript
+├── foil.js                 # Scratch-off foil and line patterns
+├── styles.css              # All styles (no build step)
 ├── _headers                # Security headers / CSP
 └── _redirects              # Routing rules
 
@@ -183,4 +185,4 @@ wrangler.toml                  # Cloudflare configuration
 
 ---
 
-**Need help?** Contact: [contact page](https://antiscrape.xyz/contact.html)
+**Need help?** Contact: [contact page](https://antiscrape.xyz/contact)

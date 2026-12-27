@@ -11,9 +11,11 @@
 const CAPTCHA_REQUIRED = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1');
 
 let turnstileToken = null;
+let turnstileWaiters = [];
 
 function onTurnstileSuccess(token) {
     turnstileToken = token;
+    turnstileWaiters.splice(0).forEach(resolve => resolve(token));
 }
 
 function onTurnstileExpired() {
@@ -22,7 +24,8 @@ function onTurnstileExpired() {
 
 // --- Turnstile explicit rendering -------------------------------------------
 // The site key lives in config.js rather than in each page's markup, so a fork
-// only has to change it in one place.
+// only has to change it in one place. A widget marked data-lazy stays unrendered
+// until the visitor starts using the form.
 function renderTurnstileWidgets() {
     if (!CAPTCHA_REQUIRED || typeof window.turnstile === 'undefined') return;
 
@@ -32,12 +35,14 @@ function renderTurnstileWidgets() {
         return;
     }
 
-    document.querySelectorAll('.cf-turnstile').forEach(el => {
+    document.querySelectorAll('.cf-turnstile:not([data-lazy])').forEach(el => {
         if (el.dataset.rendered === 'true') return;
         el.dataset.rendered = 'true';
         window.turnstile.render(el, {
             sitekey: siteKey,
             theme: 'light',
+            // The flexible widget needs 300px; very narrow phones get the compact one.
+            size: el.parentElement.clientWidth < 300 ? 'compact' : 'flexible',
             callback: onTurnstileSuccess,
             'expired-callback': onTurnstileExpired,
             'timeout-callback': onTurnstileExpired,
@@ -57,508 +62,80 @@ function resetTurnstile() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-    renderTurnstileWidgets();
+/**
+ * Resolve with a CAPTCHA token, giving a check that is still running a few
+ * seconds to finish. Throws a message fit to show if none arrives.
+ */
+async function getCaptchaToken() {
+    if (!CAPTCHA_REQUIRED || turnstileToken) return turnstileToken;
 
-    // --- Shared Modal Logic ---
-    const errorModal = document.getElementById('errorModal');
-    const errorModalMessage = document.getElementById('errorModalMessage');
-    const closeErrorModal = document.getElementById('closeErrorModal');
-
-    window.showErrorModal = function (message) {
-        if (errorModalMessage && errorModal) {
-            errorModalMessage.textContent = message;
-            errorModal.classList.remove('hidden');
-        } else {
-            alert(message); // Fallback
-        }
-    };
-
-    if (closeErrorModal && errorModal) {
-        closeErrorModal.addEventListener('click', () => {
-            errorModal.classList.add('hidden');
-        });
-        errorModal.addEventListener('click', (e) => {
-            if (e.target === errorModal) {
-                errorModal.classList.add('hidden');
-            }
-        });
+    if (typeof window.turnstile === 'undefined') {
+        throw new Error('The security check did not load. Turn off any content blocker for this page and reload.');
     }
 
-    // --- Accordion Logic (Shared) ---
-    document.querySelectorAll('.faq-toggle').forEach(button => {
-        button.addEventListener('click', () => {
-            const content = button.nextElementSibling;
-            const icon = button.querySelector('.faq-icon');
-            const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
-
-            document.querySelectorAll('.faq-content').forEach(item => {
-                if (item !== content) {
-                    item.style.maxHeight = '0px';
-                    item.previousElementSibling.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
-                }
-            });
-
-            if (isOpen) {
-                content.style.maxHeight = '0px';
-                icon.style.transform = 'rotate(0deg)';
-            } else {
-                content.style.maxHeight = content.scrollHeight + 'px';
-                icon.style.transform = 'rotate(180deg)';
-            }
-        });
+    const token = await new Promise(resolve => {
+        turnstileWaiters.push(resolve);
+        setTimeout(() => resolve(null), 6000);
     });
-
-    // --- Generator Logic (Email & Phone) ---
-    const generatorForm = document.getElementById('generatorForm');
-    if (generatorForm) {
-        const inputField = document.getElementById('inputField');
-        const errorMsg = document.getElementById('errorMsg');
-        const loadingIndicator = document.getElementById('loadingIndicator');
-        const type = generatorForm.dataset.type; // 'email' or 'phone'
-
-        // Phone specific toggles
-        let phoneMode = 'phone'; // 'phone', 'whatsapp', 'telegram'
-        if (type === 'phone') {
-            const inputLabel = document.getElementById('inputLabel');
-
-            document.querySelectorAll('.phone-mode-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // Reset all
-                    document.querySelectorAll('.phone-mode-btn').forEach(b => {
-                        b.classList.remove('bg-brand', 'text-white', 'border-brand');
-                        b.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
-                    });
-                    // Set active
-                    btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
-                    btn.classList.add('bg-brand', 'text-white', 'border-brand');
-                    phoneMode = btn.dataset.mode;
-
-                    // Update label and placeholder
-                    if (phoneMode === 'whatsapp') {
-                        inputLabel.textContent = 'WhatsApp Number';
-                    } else if (phoneMode === 'telegram') {
-                        inputLabel.textContent = 'Telegram Number';
-                    } else {
-                        inputLabel.textContent = 'Phone Number';
-                    }
-                });
-            });
-        }
-
-        generatorForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            let value = inputField.value.trim();
-
-            // Sanitize phone numbers (remove non-digits)
-            if (type === 'phone') {
-                value = value.replace(/\D/g, '');
-            }
-
-            const isValid = type === 'email' ? isValidEmail(value) : isValidPhone(value);
-
-            if (!isValid) {
-                errorMsg.classList.remove('hidden');
-                inputField.classList.add('border-red-500');
-                return;
-            }
-
-            errorMsg.classList.add('hidden');
-            inputField.classList.remove('border-red-500');
-
-            if (CAPTCHA_REQUIRED && !turnstileToken) {
-                showErrorModal('Please complete the CAPTCHA verification.');
-                return;
-            }
-
-            // Show loading
-            generatorForm.classList.add('hidden');
-            loadingIndicator.classList.remove('hidden');
-
-            try {
-                // Single API call to create link (handles encryption server-side)
-                const finalType = type === 'phone' ? phoneMode : 'email';
-                const response = await fetch('/api/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        value,
-                        type: finalType,
-                        captchaToken: turnstileToken
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    throw new Error(data.error || 'Could not create the link. Please try again.');
-                }
-
-                sessionStorage.setItem('shortId', data.id);
-                sessionStorage.setItem('originalValue', value);
-                sessionStorage.setItem('type', finalType);
-                sessionStorage.setItem('deleteToken', data.deleteToken || '');
-                window.location.href = '/success.html';
-
-            } catch (error) {
-                showErrorModal('Error generating link: ' + error.message);
-                loadingIndicator.classList.add('hidden');
-                generatorForm.classList.remove('hidden');
-                // Turnstile tokens are single-use; issue a fresh one for the retry.
-                resetTurnstile();
-            }
-        });
-
-        // Real-time validation
-        inputField.addEventListener('input', () => {
-            const value = inputField.value.trim();
-            const isValid = type === 'email' ? isValidEmail(value) : isValidPhone(value);
-
-            if (value && !isValid) {
-                errorMsg.classList.remove('hidden');
-                inputField.classList.add('border-red-500');
-            } else {
-                errorMsg.classList.add('hidden');
-                inputField.classList.remove('border-red-500');
-            }
-        });
-    }
-
-    // --- Unlock Page Logic (/u/index.html) ---
-    const unlockPage = document.getElementById('unlockPage');
-    if (unlockPage) {
-        const pathParts = window.location.pathname.split('/');
-        // Handle both /u/abc12 and /u/?id=abc12 (fallback)
-        let shortId = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
-        if (shortId === 'index.html' || shortId === 'u' || shortId === '') {
-            const urlParams = new URLSearchParams(window.location.search);
-            shortId = urlParams.get('id');
-        }
-
-        if (!shortId) {
-            document.getElementById('captchaSection').classList.add('hidden');
-            document.getElementById('errorSection').classList.remove('hidden');
-            document.getElementById('errorMessage').textContent = 'Invalid Link';
-            return;
-        }
-
-        const unlockBtn = document.getElementById('unlockBtn');
-
-        unlockBtn.addEventListener('click', async () => {
-            if (CAPTCHA_REQUIRED && !turnstileToken) {
-                showErrorModal('Please complete the CAPTCHA verification.');
-                return;
-            }
-
-            document.getElementById('captchaSection').classList.add('hidden');
-            document.getElementById('loadingSection').classList.remove('hidden');
-
-            try {
-                const response = await fetch(`/api/decrypt/${encodeURIComponent(shortId)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ captchaToken: turnstileToken })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    throw new Error(data.error || 'This link could not be opened.');
-                }
-
-                const { value, type } = data;
-
-                // Show Result
-                document.getElementById('loadingSection').classList.add('hidden');
-                const successSection = document.getElementById('successSection');
-                successSection.classList.remove('hidden');
-
-                const resultDisplay = document.getElementById('resultDisplay');
-                resultDisplay.textContent = value;
-
-                // Configure Action Button
-                const actionBtn = document.getElementById('actionBtn');
-                const actionText = document.getElementById('actionText');
-
-                if (type === 'whatsapp') {
-                    actionText.textContent = 'Open WhatsApp';
-                    actionBtn.onclick = () => window.open(`https://wa.me/${value.replace(/\D/g, '')}`, '_blank', 'noopener');
-                } else if (type === 'telegram') {
-                    actionText.textContent = 'Open Telegram';
-                    actionBtn.onclick = () => window.open(`https://t.me/${value.replace(/\D/g, '')}`, '_blank', 'noopener');
-                } else {
-                    // Email or Phone (Copy mode)
-                    actionText.textContent = 'Copy to Clipboard';
-                    actionBtn.onclick = async () => {
-                        await navigator.clipboard.writeText(value);
-                        actionText.textContent = 'Copied!';
-                        setTimeout(() => actionText.textContent = 'Copy to Clipboard', 2000);
-                    };
-                }
-
-            } catch (error) {
-                document.getElementById('loadingSection').classList.add('hidden');
-                document.getElementById('errorSection').classList.remove('hidden');
-                document.getElementById('errorMessage').textContent = error.message;
-            }
-        });
-    }
-
-    // --- Revoke Page Logic (/revoke.html) ---
-    // Where a delete token is redeemed later on. The token is only ever sent in
-    // a POST body, never in the URL, so it stays out of history and referrers.
-    const revokePage = document.getElementById('revokePage');
-    if (revokePage) {
-        const linkInput = document.getElementById('revokeLink');
-        const tokenInput = document.getElementById('revokeToken');
-        const revokeBtn = document.getElementById('revokeBtn');
-        const revokeError = document.getElementById('revokeError');
-
-        // Allow ?id=... to prefill the link field. Never accept a token this way.
-        const prefill = new URLSearchParams(window.location.search).get('id');
-        if (prefill) {
-            linkInput.value = `${window.location.origin}/u/${prefill}`;
-            tokenInput.focus();
-        }
-
-        const showError = (message) => {
-            revokeError.textContent = message;
-            revokeError.classList.remove('hidden');
-        };
-
-        revokeBtn.addEventListener('click', async () => {
-            revokeError.classList.add('hidden');
-
-            const id = extractLinkId(linkInput.value);
-            const token = tokenInput.value.trim();
-
-            if (!id) {
-                showError('That does not look like an AntiScrape link. Paste the full link or just its code.');
-                return;
-            }
-            if (!token) {
-                showError('Please enter your delete token.');
-                return;
-            }
-            if (!confirm('Permanently delete this link? This cannot be undone.')) {
-                return;
-            }
-
-            revokeBtn.disabled = true;
-            revokeBtn.textContent = 'Deleting…';
-
-            try {
-                const response = await fetch(`/api/delete/${encodeURIComponent(id)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ deleteToken: token })
-                });
-                const data = await response.json().catch(() => ({}));
-
-                if (response.status === 404) {
-                    // The API answers alike for a bad token and a missing link, so
-                    // it cannot be used to probe which IDs exist.
-                    throw new Error('That link and token do not match. Check both, or the link may already be deleted.');
-                }
-                if (!response.ok) {
-                    throw new Error(data.error || 'Could not delete the link. Please try again.');
-                }
-
-                document.getElementById('revokeForm').classList.add('hidden');
-                document.getElementById('revokeSuccess').classList.remove('hidden');
-            } catch (error) {
-                showError(error.message);
-                revokeBtn.disabled = false;
-                revokeBtn.textContent = 'Delete this link permanently';
-            }
-        });
-
-        [linkInput, tokenInput].forEach(input => {
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') revokeBtn.click();
-            });
-        });
-    }
-
-    // --- Success Page Logic (After Generation) ---
-    const successPage = document.getElementById('successPage');
-    if (successPage) {
-        const shortId = sessionStorage.getItem('shortId');
-        const originalValue = sessionStorage.getItem('originalValue');
-        const type = sessionStorage.getItem('type');
-        const deleteToken = sessionStorage.getItem('deleteToken');
-
-        if (!shortId || !originalValue) {
-            window.location.href = '/';
-            return;
-        }
-
-        const fullUrl = `${window.location.origin}/u/${shortId}`;
-        document.getElementById('generatedLink').textContent = fullUrl;
-
-        // Copy Link
-        document.getElementById('copyLinkBtn').addEventListener('click', async function () {
-            await navigator.clipboard.writeText(fullUrl);
-            const original = this.innerHTML;
-            this.textContent = 'Copied!';
-            setTimeout(() => this.innerHTML = original, 2000);
-        });
-
-        // Setup "Test Link" button
-        document.getElementById('testLinkBtn').href = `/u/${shortId}`;
-
-        const maskedValue = maskValue(originalValue, type);
-        document.getElementById('maskedValue').textContent = maskedValue;
-        document.getElementById('typeLabel').textContent = type === 'email' ? 'Email' : 'Phone Number';
-
-        // Generate code examples
-        const plainCode = `Find my ${type === 'email' ? 'email' : 'contact'} here: ${fullUrl}`;
-        const htmlCode = `<a target="_blank" href="${fullUrl}">${fullUrl}</a>`;
-        const popupCode = `<a href="${fullUrl}" onclick="window.open('${fullUrl}','antiscrape','width=600,height=700,resizable=yes,scrollbars=yes'); return false;">${maskedValue}</a>`;
-
-        document.getElementById('plain-code-1').textContent = plainCode;
-        document.getElementById('html-code-1').textContent = htmlCode;
-        document.getElementById('popup-code').textContent = popupCode;
-
-        // --- Delete token ---
-        // Shown only here, and only once: the server stores a hash, so it cannot
-        // be recovered later. Losing it means the link can no longer be revoked.
-        const deleteSection = document.getElementById('deleteSection');
-        if (deleteSection && deleteToken) {
-            deleteSection.classList.remove('hidden');
-            document.getElementById('deleteTokenDisplay').textContent = deleteToken;
-
-            document.getElementById('copyDeleteTokenBtn').addEventListener('click', async function () {
-                await navigator.clipboard.writeText(deleteToken);
-                const original = this.textContent;
-                this.textContent = 'Copied!';
-                setTimeout(() => this.textContent = original, 2000);
-            });
-
-            const deleteBtn = document.getElementById('deleteLinkBtn');
-            deleteBtn.addEventListener('click', async () => {
-                if (!confirm('Permanently delete this link? Anyone you have already shared it with will no longer be able to open it. This cannot be undone.')) {
-                    return;
-                }
-
-                deleteBtn.disabled = true;
-                try {
-                    const response = await fetch(`/api/delete/${encodeURIComponent(shortId)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ deleteToken })
-                    });
-                    const data = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        throw new Error(data.error || 'Could not delete the link.');
-                    }
-                    document.getElementById('deleteStatus').textContent = 'This link has been permanently deleted.';
-                    deleteBtn.classList.add('hidden');
-                } catch (error) {
-                    deleteBtn.disabled = false;
-                    showErrorModal('Error deleting link: ' + error.message);
-                }
-            });
-        }
-
-        // Tab switching for Option 1
-        document.querySelectorAll('.code-tab-btn-1').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.dataset.tab;
-
-                // Update buttons
-                document.querySelectorAll('.code-tab-btn-1').forEach(b => {
-                    b.classList.remove('border-brand', 'text-brand');
-                    b.classList.add('border-transparent', 'text-gray-600');
-                });
-                btn.classList.remove('border-transparent', 'text-gray-600');
-                btn.classList.add('border-brand', 'text-brand');
-
-                // Update content
-                document.querySelectorAll('.code-tab-content-1').forEach(content => {
-                    content.classList.add('hidden');
-                });
-                document.getElementById(`${tab}-tab-1`).classList.remove('hidden');
-            });
-        });
-
-        // Copy code buttons
-        document.querySelectorAll('.copy-code-btn').forEach(btn => {
-            btn.addEventListener('click', async function () {
-                const targetId = this.dataset.target;
-                const code = document.getElementById(targetId).textContent;
-                await navigator.clipboard.writeText(code);
-                const original = this.textContent;
-                this.textContent = 'Copied!';
-                setTimeout(() => this.textContent = original, 2000);
-            });
-        });
-
-        // Download button
-        document.getElementById('downloadBtn').addEventListener('click', () => {
-            const deleteSectionText = deleteToken
-                ? `Delete Token (keep this private):
-${deleteToken}
-
-To delete this link later, go to ${window.location.origin}/revoke.html
-and enter your link along with this token.
-
-Keep this file somewhere safe. The token is shown only once and cannot be
-recovered — without it, you will need to contact us to remove the link.
-`
-                : '';
-
-            const content = `AntiScrape Protected Link
-Generated: ${new Date().toLocaleString()}
-
-Your Protected Link:
-${fullUrl}
-
-Original ${type === 'email' ? 'Email' : 'Phone Number'}:
-${originalValue}
-
-${deleteSectionText}
-Code Examples:
---------------
-
-1. Direct Link
-
-Plain Text:
-${plainCode}
-
-HTML:
-${htmlCode}
-
-2. Popup Window
-
-Masked ${type === 'email' ? 'Email' : 'Phone'}:
-${maskedValue}
-
-HTML with Popup:
-${popupCode}
-
----
-Generated by AntiScrape (antiscrape.xyz)
-`;
-            const blob = new Blob([content], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `antiscrape-link-${shortId}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        });
-    }
-});
+    if (!token) throw new Error('Complete the security check above, then try again.');
+    return token;
+}
 
 // ============================================================================
 // SHARED HELPERS
 // ============================================================================
 
+const $ = id => document.getElementById(id);
+
+/** POST JSON to the API. Throws an Error carrying .status on any failure. */
+async function postJson(path, body, fallbackMessage) {
+    let response;
+    try {
+        response = await fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+    } catch (_) {
+        throw new Error('Could not reach AntiScrape. Check your connection and try again.');
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const message = {
+            403: 'The security check did not pass. Please try it again.',
+            429: 'Too many requests. Wait a minute, then try again.'
+        }[response.status] || (response.status === 400 && data.error) || fallbackMessage;
+        throw Object.assign(new Error(message), { status: response.status });
+    }
+    return data;
+}
+
+/** Copy text and confirm it on the button. */
+async function copyText(button, text) {
+    const label = button.dataset.label || (button.dataset.label = button.textContent);
+    try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied';
+    } catch (_) {
+        button.textContent = 'Copy failed, select it instead';
+    }
+    setTimeout(() => { button.textContent = label; }, 2000);
+}
+
+function showError(el, message) {
+    el.textContent = message;
+    el.hidden = !message;
+}
+
 function isValidEmail(email) {
     return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/** Mirrors the server rule: 7-15 digits (E.164 allows at most 15). */
+function isValidPhone(value) {
+    const digits = String(value).replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
 }
 
 /**
@@ -575,13 +152,7 @@ function extractLinkId(input) {
     return /^[A-Za-z0-9]{4,32}$/.test(value) ? value : null;
 }
 
-/** Mirrors the server rule: 7-15 digits (E.164 allows at most 15). */
-function isValidPhone(value) {
-    const digits = String(value).replace(/\D/g, '');
-    return digits.length >= 7 && digits.length <= 15;
-}
-
-/** Build a display-only preview, e.g. k......@example.com or +1 555 *** ****. */
+/** Build a display-only preview, e.g. k......@example.com or 15550 *** ****. */
 function maskValue(value, type) {
     if (!value) return '';
 
@@ -597,3 +168,529 @@ function maskValue(value, type) {
     }
     return '*** ****';
 }
+
+function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+}
+
+const DELETE_PROMPT = 'Permanently delete this link? Anyone you have already shared it with will no longer be able to open it. This cannot be undone.';
+
+// ============================================================================
+// GENERATOR (home, /mailhider/, /phonehider/)
+// ============================================================================
+
+const PHONE_ERROR = 'Use 7 to 15 digits, starting with your country code.';
+const KINDS = {
+    email: { noun: 'Your email', label: 'Your email address', placeholder: 'you@example.com', submit: 'Hide my email', sample: 'hello@example.com', hint: 'Sample. Scratch it to see the email.', error: 'That needs an @ and a domain, like you@example.com.', link: 'Email me' },
+    phone: { noun: 'Your number', label: 'Your phone number, with country code', placeholder: '+1 555 010 0123', submit: 'Hide my number', sample: '+1 555 010 0123', hint: 'Sample. Scratch it to see the number.', error: PHONE_ERROR, link: 'Call me' },
+    whatsapp: { noun: 'Your WhatsApp', label: 'Your WhatsApp number, with country code', placeholder: '+1 555 010 0123', submit: 'Hide my WhatsApp', sample: '+1 555 010 0123', hint: 'Sample. Scratch it to see the number.', error: PHONE_ERROR, link: 'WhatsApp me' },
+    telegram: { noun: 'Your Telegram', label: 'Your Telegram number, with country code', placeholder: '+1 555 010 0123', submit: 'Hide my Telegram', sample: '+1 555 010 0123', hint: 'Sample. Scratch it to see the number.', error: PHONE_ERROR, link: 'Message me' }
+};
+const OPENING = [[.03, .28], [.2, .78], [.25, .2], [.4, .74], [.45, .25], [.56, .62]];
+
+function initGenerator() {
+    const form = $('generatorForm');
+    const input = $('inputField');
+    const submit = $('submitBtn');
+    const error = $('errorMsg');
+    const printed = $('printed');
+    const toggle = $('toggle');
+    const captcha = form.querySelector('.cf-turnstile');
+    const kinds = form.querySelectorAll('[name=kind]');
+
+    let kind = (form.querySelector('[name=kind]:checked') || {}).value || form.dataset.kind;
+    let result = null; // { url, deleteToken } once a link exists
+
+    const foil = new Foil($('window'), { start: OPENING, onClear: showStatus });
+    const print = text => { printed.textContent = text; fitType(printed, 120); };
+    const showSample = () => { print(KINDS[kind].sample); foil.coat().then(() => foil.open()); };
+
+    function showStatus() {
+        toggle.textContent = foil.state === 'clear' ? 'Cover it again' : 'Scratch it for me';
+        toggle.hidden = !result && Boolean(input.value);
+        $('hint').textContent = result ? 'This is what everyone sees first.'
+            : input.value ? 'Not hidden yet' : KINDS[kind].hint;
+    }
+
+    function applyKind() {
+        const k = KINDS[kind];
+        if ($('noun')) $('noun').textContent = k.noun;
+        $('inputLabel').textContent = k.label;
+        submit.textContent = k.submit;
+        input.type = kind === 'email' ? 'email' : 'tel';
+        input.autocomplete = kind === 'email' ? 'email' : 'tel';
+        input.placeholder = k.placeholder;
+        showError(error, '');
+    }
+
+    // Typing prints onto the card uncovered; submitting is what covers it.
+    function onInput() {
+        if (captcha.hasAttribute('data-lazy')) {
+            captcha.removeAttribute('data-lazy');
+            renderTurnstileWidgets();
+        }
+        showError(error, '');
+        const value = input.value.trim();
+        if (value) { foil.off(); print(value); } else showSample();
+        showStatus();
+    }
+
+    kinds.forEach(radio => radio.addEventListener('change', () => {
+        // A number is still a number between phone, WhatsApp and Telegram.
+        if (kind === 'email' || radio.value === 'email') input.value = '';
+        kind = radio.value;
+        applyKind();
+        if (!input.value) showSample();
+        showStatus();
+    }));
+
+    input.addEventListener('input', onInput);
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+
+        const raw = input.value.trim();
+        const value = kind === 'email' ? raw : raw.replace(/\D/g, '');
+        if (!(kind === 'email' ? isValidEmail(value) : isValidPhone(value))) {
+            showError(error, KINDS[kind].error);
+            input.focus();
+            return;
+        }
+
+        const type = kind;
+        const lock = on => { submit.disabled = input.readOnly = on; kinds.forEach(r => { r.disabled = on; }); };
+        lock(true);
+        submit.textContent = 'Hiding…';
+        showError(error, '');
+
+        try {
+            const captchaToken = await getCaptchaToken();
+            const data = await postJson('/api/create', { value, type, captchaToken },
+                'Could not create the link. Please try again.');
+
+            result = { url: `${window.location.origin}/u/${data.id}`, deleteToken: data.deleteToken || '' };
+            // Read back by /success for embed codes and the backup file.
+            sessionStorage.setItem('shortId', data.id);
+            sessionStorage.setItem('originalValue', value);
+            sessionStorage.setItem('type', type);
+            sessionStorage.setItem('deleteToken', result.deleteToken);
+
+            foil.coat();
+            form.hidden = true;
+            $('done').hidden = false;
+            $('generatedLink').textContent = result.url.replace(/^https?:\/\//, '');
+            $('deleteTokenDisplay').textContent = result.deleteToken;
+            $('generatedLink').focus({ preventScroll: true });
+            showStatus();
+        } catch (err) {
+            showError(error, err.message);
+        } finally {
+            lock(false);
+            submit.textContent = KINDS[kind].submit;
+            // Tokens are single-use, whether or not the request succeeded.
+            if (turnstileToken) resetTurnstile();
+        }
+    });
+
+    $('copyLinkBtn').addEventListener('click', e => copyText(e.currentTarget, result.url));
+    $('copyHtmlBtn').addEventListener('click', e => copyText(e.currentTarget, `<a href="${result.url}">${KINDS[kind].link}</a>`));
+    $('copyDeleteTokenBtn').addEventListener('click', e => copyText(e.currentTarget, result.deleteToken));
+    $('againBtn').addEventListener('click', () => {
+        result = null;
+        input.value = '';
+        $('done').hidden = true;
+        form.hidden = false;
+        showSample();
+        showStatus();
+        input.focus({ preventScroll: true });
+    });
+    toggle.addEventListener('click', () => {
+        if (foil.state !== 'clear') foil.clear();
+        else if (result) foil.coat();
+        else foil.coat().then(() => foil.open());
+        showStatus();
+    });
+
+    applyKind();
+    document.fonts.ready.then(() => {
+        // A browser may restore typed text after a reload or Back.
+        if (input.value) { onInput(); return; }
+        print(KINDS[kind].sample);
+        foil.open();
+        showStatus();
+    });
+    window.addEventListener('resize', () => fitType(printed, 120));
+}
+
+// ============================================================================
+// HOME PAGE: "see your page the way a scraper does". Runs entirely in the tab.
+// ============================================================================
+
+function initScraperView() {
+    const source = $('scanSource');
+    const swap = $('scanSwap');
+    const FIND = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\+?\d[\d\s().-]{6,}\d)/g;
+    const SAMPLE_LINK = 'https://antiscrape.xyz/u/';
+    let original = null;
+
+    source.value = `<footer>
+  <p>Booking and press</p>
+  <a href="mailto:hello@example.com">hello@example.com</a>
+  <a href="tel:+15550100123">+1 555 010 0123</a>
+  <a href="https://wa.me/15550100123">WhatsApp</a>
+</footer>`;
+
+    function scan() {
+        const text = source.value;
+        const hits = [...text.matchAll(FIND)].filter(m => m[1] || isValidPhone(m[2]));
+
+        const glow = $('scanGlow');
+        glow.textContent = '';
+        let at = 0;
+        for (const hit of hits) {
+            const mark = document.createElement('mark');
+            mark.textContent = hit[0];
+            glow.append(text.slice(at, hit.index), mark);
+            at = hit.index + hit[0].length;
+        }
+        glow.append(text.slice(at) + '\n');
+
+        const unique = new Map();
+        for (const hit of hits) {
+            const key = hit[1] ? hit[1].toLowerCase() : hit[2].replace(/\D/g, '');
+            if (!unique.has(key)) unique.set(key, [hit[0], hit[1] ? 'Email' : 'Phone']);
+        }
+        $('scanHaul').replaceChildren(...[...unique.values()].map(cells => {
+            const row = document.createElement('li');
+            row.append(...cells.map(cell => Object.assign(document.createElement('span'), { textContent: cell })));
+            return row;
+        }));
+
+        $('scanCount').textContent = unique.size ? `${unique.size} ${unique.size > 1 ? 'things' : 'thing'} to take`
+            : text.trim() ? 'Nothing to take' : 'Paste something to check';
+        swap.textContent = original !== null ? 'Put them back' : 'Preview with links';
+        swap.hidden = !unique.size && original === null;
+    }
+
+    source.addEventListener('input', () => { original = null; scan(); });
+    swap.addEventListener('click', () => {
+        if (original !== null) {
+            source.value = original;
+            original = null;
+        } else {
+            original = source.value;
+            source.value = original
+                .replace(/https?:\/\/wa\.me\/\+?\d+/g, SAMPLE_LINK + 'bJfQvDtMxK')
+                .replace(/mailto:[^"'\s>]+/g, SAMPLE_LINK + 'kRqmTxVbZd')
+                .replace(/tel:[^"'>]+/g, SAMPLE_LINK + 'wPzLcNhYsG')
+                .replace(FIND, (all, email, phone) => email ? 'Email me' : isValidPhone(phone) ? 'Call me' : all);
+        }
+        scan();
+    });
+    scan();
+}
+
+/** The three "what happens to your address" cards. */
+function initSteps() {
+    const boxes = document.querySelectorAll('.steps .window');
+    const fit = () => boxes.forEach(box => fitType(box.firstElementChild, 44));
+    document.fonts.ready.then(() => {
+        fit();
+        boxes.forEach(box => {
+            if (box.dataset.foil) new Foil(box, { start: JSON.parse(box.dataset.foil), live: box.dataset.foil !== '[]' });
+        });
+    });
+    window.addEventListener('resize', fit);
+}
+
+// ============================================================================
+// UNLOCK PAGE (/u/:id)
+// ============================================================================
+
+function initUnlock() {
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    // Handle both /u/abc12 and /u/?id=abc12 (fallback)
+    let shortId = pathParts[pathParts.length - 1];
+    if (!shortId || shortId === 'index.html' || shortId === 'u') {
+        shortId = new URLSearchParams(window.location.search).get('id');
+    }
+
+    const button = $('unlockBtn');
+    const error = $('unlockError');
+    const result = $('resultDisplay');
+    const foil = new Foil($('window'), { start: [], live: false });
+    const print = text => { result.textContent = text; fitType(result, 104); };
+    window.addEventListener('resize', () => { if (result.textContent) fitType(result, 104); });
+
+    function showDead() {
+        $('title').textContent = 'This link doesn’t work any more';
+        $('note').textContent = 'It may have been deleted, or the address may be mistyped.';
+        $('captchaSection').hidden = true;
+        $('deadSection').hidden = false;
+        foil.off();
+        document.fonts.ready.then(() => print('Nothing here'));
+    }
+
+    if (!shortId) {
+        showDead();
+        return;
+    }
+
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        button.textContent = 'Checking…';
+        showError(error, '');
+
+        let data;
+        try {
+            const captchaToken = await getCaptchaToken();
+            data = await postJson(`/api/decrypt/${encodeURIComponent(shortId)}`, { captchaToken },
+                'This link could not be opened. Please try again.');
+        } catch (err) {
+            if (err.status === 404 || err.status === 400) {
+                showDead();
+                return;
+            }
+            showError(error, err.message);
+            button.disabled = false;
+            button.textContent = 'Show me';
+            if (turnstileToken) resetTurnstile();
+            return;
+        }
+
+        const { value, type } = data;
+        const digits = value.replace(/\D/g, '');
+        const isChat = type === 'whatsapp' || type === 'telegram';
+        const shown = isChat ? `+${digits}` : value;
+
+        print(shown);
+        await foil.clear();
+
+        $('title').textContent = {
+            email: 'Here’s their email address',
+            whatsapp: 'Here’s their WhatsApp number',
+            telegram: 'Here’s their Telegram number'
+        }[type] || 'Here’s their phone number';
+
+        const copyBtn = $('copyBtn');
+        copyBtn.textContent = type === 'email' ? 'Copy address' : 'Copy number';
+        copyBtn.addEventListener('click', () => copyText(copyBtn, shown));
+
+        // No call button for plain numbers: the stored value has no "+", so a
+        // tel: link could dial the wrong place.
+        const action = $('actionBtn');
+        if (type === 'email') {
+            action.textContent = 'Write an email';
+            action.href = `mailto:${encodeURIComponent(value).replace('%40', '@')}`;
+        } else if (isChat) {
+            action.textContent = type === 'whatsapp' ? 'Open WhatsApp' : 'Open Telegram';
+            // Telegram reads t.me/<digits> as a username; phone links need the "+".
+            action.href = type === 'whatsapp' ? `https://wa.me/${digits}` : `https://t.me/+${digits}`;
+            action.target = '_blank';
+            action.rel = 'noopener noreferrer';
+        } else {
+            action.hidden = true;
+        }
+
+        $('captchaSection').hidden = true;
+        $('successSection').hidden = false;
+        $('title').focus({ preventScroll: true });
+    });
+}
+
+// ============================================================================
+// REVOKE PAGE (/revoke)
+// ============================================================================
+// Where a delete token is redeemed later on. The token is only ever sent in a
+// POST body, never in the URL, so it stays out of history and referrers.
+
+function initRevoke() {
+    const form = $('revokeForm');
+    const linkInput = $('revokeLink');
+    const tokenInput = $('revokeToken');
+    const button = $('revokeBtn');
+    const error = $('revokeError');
+
+    // Allow ?id=... to prefill the link field. Never accept a token this way.
+    const prefill = extractLinkId(new URLSearchParams(window.location.search).get('id'));
+    if (prefill) {
+        linkInput.value = `${window.location.origin}/u/${prefill}`;
+        tokenInput.focus();
+    }
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        showError(error, '');
+
+        const id = extractLinkId(linkInput.value);
+        const deleteToken = tokenInput.value.trim();
+
+        if (!id) {
+            showError(error, 'That does not look like an AntiScrape link. Paste the full link or just its code.');
+            linkInput.focus();
+            return;
+        }
+        if (!deleteToken) {
+            showError(error, 'Enter your delete token.');
+            tokenInput.focus();
+            return;
+        }
+        if (!confirm(DELETE_PROMPT)) return;
+
+        button.disabled = true;
+        button.textContent = 'Deleting…';
+        try {
+            await postJson(`/api/delete/${encodeURIComponent(id)}`, { deleteToken },
+                'Could not delete the link. Please try again.');
+            form.hidden = true;
+            $('revokeSuccess').hidden = false;
+            $('revokeSuccess').focus();
+        } catch (err) {
+            // The API answers alike for a bad token and a missing link, so it
+            // cannot be used to probe which IDs exist.
+            showError(error, err.status === 404
+                ? 'That link and token do not match. Check both, or the link may already be deleted.'
+                : err.message);
+            button.disabled = false;
+            button.textContent = 'Delete this link permanently';
+        }
+    });
+}
+
+// ============================================================================
+// SUCCESS PAGE (/success): embed codes, backup file and the delete token
+// ============================================================================
+
+function initSuccess() {
+    const shortId = sessionStorage.getItem('shortId');
+    const originalValue = sessionStorage.getItem('originalValue');
+    const type = sessionStorage.getItem('type');
+    const deleteToken = sessionStorage.getItem('deleteToken');
+
+    if (!shortId || !originalValue) {
+        window.location.replace('/');
+        return;
+    }
+
+    const isEmail = type === 'email';
+    const fullUrl = `${window.location.origin}/u/${shortId}`;
+    const maskedValue = maskValue(originalValue, type);
+
+    const plainCode = `Find my ${isEmail ? 'email' : 'contact'} here: ${fullUrl}`;
+    const htmlCode = `<a target="_blank" href="${fullUrl}">${fullUrl}</a>`;
+    const popupCode = `<a href="${fullUrl}" onclick="window.open('${fullUrl}','antiscrape','width=600,height=700,resizable=yes,scrollbars=yes'); return false;">${escapeHtml(maskedValue)}</a>`;
+
+    $('generatedLink').textContent = fullUrl.replace(/^https?:\/\//, '');
+    $('testLinkBtn').href = `/u/${shortId}`;
+    $('maskedValue').textContent = maskedValue;
+    $('plainCode').textContent = plainCode;
+    $('htmlCode').textContent = htmlCode;
+    $('popupCode').textContent = popupCode;
+
+    $('copyLinkBtn').addEventListener('click', e => copyText(e.currentTarget, fullUrl));
+    document.querySelectorAll('[data-copy]').forEach(button => {
+        button.addEventListener('click', () => copyText(button, $(button.dataset.copy).textContent));
+    });
+
+    // --- Delete token ---
+    // Shown only once: the server stores a hash, so it cannot be recovered
+    // later. Losing it means the link can no longer be revoked by its owner.
+    if (deleteToken) {
+        $('deleteSection').hidden = false;
+        $('deleteTokenDisplay').textContent = deleteToken;
+
+        const deleteBtn = $('deleteLinkBtn');
+        const status = $('deleteStatus');
+        deleteBtn.addEventListener('click', async () => {
+            if (!confirm(DELETE_PROMPT)) return;
+            deleteBtn.disabled = true;
+            try {
+                await postJson(`/api/delete/${encodeURIComponent(shortId)}`, { deleteToken },
+                    'Could not delete the link. Please try again.');
+                ['shortId', 'originalValue', 'type', 'deleteToken'].forEach(key => sessionStorage.removeItem(key));
+                status.textContent = 'This link has been permanently deleted.';
+                deleteBtn.hidden = true;
+            } catch (err) {
+                deleteBtn.disabled = false;
+                status.textContent = err.status === 404 ? 'This link has already been deleted.' : err.message;
+            }
+        });
+    }
+
+    $('downloadBtn').addEventListener('click', () => {
+        const deleteSectionText = deleteToken
+            ? `Delete Token (keep this private):
+${deleteToken}
+
+To delete this link later, go to ${window.location.origin}/revoke
+and enter your link along with this token.
+
+Keep this file somewhere safe. The token is shown only once and cannot be
+recovered. Without it, you will need to contact us to remove the link.
+`
+            : '';
+
+        const content = `AntiScrape Protected Link
+Generated: ${new Date().toLocaleString()}
+
+Your Protected Link:
+${fullUrl}
+
+Original ${isEmail ? 'Email' : 'Phone Number'}:
+${originalValue}
+
+${deleteSectionText}
+Code Examples:
+--------------
+
+1. Direct Link
+
+Plain Text:
+${plainCode}
+
+HTML:
+${htmlCode}
+
+2. Popup Window
+
+Masked ${isEmail ? 'Email' : 'Phone'}:
+${maskedValue}
+
+HTML with Popup:
+${popupCode}
+
+---
+Generated by AntiScrape (antiscrape.xyz)
+`;
+        const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `antiscrape-link-${shortId}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    });
+}
+
+// ============================================================================
+// START
+// ============================================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderTurnstileWidgets();
+
+    if (document.querySelector('.rose')) {
+        requestAnimationFrame(() => setTimeout(ornaments)); // after first paint
+        let timer;
+        window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(ornaments, 150); });
+    }
+
+    if ($('generatorForm')) initGenerator();
+    if ($('scanSource')) initScraperView();
+    if (document.querySelector('.steps')) initSteps();
+    if ($('unlockPage')) initUnlock();
+    if ($('revokeForm')) initRevoke();
+    if ($('successPage')) initSuccess();
+});

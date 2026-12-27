@@ -1,284 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Link Generated - AntiScrape</title>
-    <meta name="robots" content="noindex, nofollow">
-
-    <!-- TailwindCSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
-        rel="stylesheet">
-    <link rel="icon" href="/favicon.png" type="image/png">
-    <link rel="icon" href="/favicon.svg" type="svg+xml">
-
-    <!-- Tailwind Config -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'brand': '#6366f1',
-                        'brand-dark': '#4f46e5',
-                    },
-                    fontFamily: {
-                        'sans': ['Inter', 'sans-serif'],
-                        'display': ['Playfair Display', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        h1,
-        h2,
-        h3 {
-            font-family: 'Playfair Display', serif;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your link is ready | AntiScrape</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f4a3f">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/foil.js?v=3" defer></script>
+  <script src="/site.js?v=3" defer></script>
 </head>
-
-<body class="bg-gray-50 flex flex-col min-h-screen">
-
-   <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 p-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-            <div class="flex items-center justify-between">
-                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">
-                    <img src="assets/logo.svg" alt="AntiScrape" class="h-12 w-auto -mt-6 -mb-6">
-                </a>
-
-                <!-- Desktop Navigation -->
-                <div class="hidden md:flex gap-6">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-
-                <!-- Mobile Hamburger Button -->
-                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Mobile Menu -->
-            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-                <div class="flex flex-col gap-4">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-gray-600 hover:text-brand font-medium transition">Contact</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-    <!-- Main Content -->
-    <div id="successPage" class="flex-grow max-w-4xl mx-auto px-6 py-12 w-full">
-        <div class="text-center mb-10">
-            <div
-                class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
-            <h1 class="text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-                Your Link is Ready!
-            </h1>
-            <p class="text-lg text-gray-600">
-                Copy the link below and share it anywhere.
-            </p>
-        </div>
-
-        <!-- Generated Link Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Your Protected Link
-            </label>
-            <div class="flex flex-col md:flex-row gap-3">
-                <div
-                    class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3.5 font-mono text-gray-800 break-all flex items-center">
-                    <span id="generatedLink"></span>
-                </div>
-                <button id="copyLinkBtn"
-                    class="bg-brand hover:bg-brand-dark text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-brand/30 flex items-center justify-center gap-2 whitespace-nowrap">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                    </svg>
-                    Copy Link
-                </button>
-            </div>
-            <div class="mt-4 text-center">
-                <a id="testLinkBtn" href="#" target="_blank"
-                    class="text-brand font-medium hover:underline inline-flex items-center gap-1">
-                    Visit Link <span class="text-sm">↗</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Code Examples Section -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Use This Link Anywhere</h2>
-            <p class="text-sm text-gray-600 mb-6">Instead of your email address</p>
-
-            <!-- Option 1: Direct Link -->
-            <div class="mb-8">
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
-                        <span class="text-white text-sm font-bold">1</span>
-                    </div>
-                    <h3 class="font-bold text-gray-900">Direct Link</h3>
-                </div>
-
-                <!-- Tabs for Option 1 -->
-                <div class="flex gap-2 mb-3 ml-10 border-b border-gray-200">
-                    <button class="code-tab-btn-1 px-3 py-2 text-sm font-medium border-b-2 border-brand text-brand"
-                        data-tab="plain">Plain Text</button>
-                    <button
-                        class="code-tab-btn-1 px-3 py-2 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-brand"
-                        data-tab="html">HTML</button>
-                </div>
-
-                <!-- Plain Text Tab -->
-                <div id="plain-tab-1" class="code-tab-content-1 ml-10">
-                    <div class="bg-gray-900 rounded-xl p-4 mb-3 relative">
-                        <button
-                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
-                            data-target="plain-code-1">
-                            Copy →
-                        </button>
-                        <pre class="text-sm text-gray-100 whitespace-pre-wrap break-words leading-relaxed pr-16 pt-1"><code id="plain-code-1"></code></pre>
-                    </div>
-                </div>
-
-                <!-- HTML Tab -->
-                <div id="html-tab-1" class="code-tab-content-1 hidden ml-10">
-                    <div class="bg-gray-900 rounded-xl p-4 mb-3 relative">
-                        <button
-                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
-                            data-target="html-code-1">
-                            Copy →
-                        </button>
-                        <pre class="text-sm text-gray-100 whitespace-pre-wrap break-words leading-relaxed pr-16 pt-1"><code id="html-code-1"></code></pre>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Option 2: Popup Window -->
-            <div class="mb-6">
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
-                        <span class="text-white text-sm font-bold">2</span>
-                    </div>
-                    <h3 class="font-bold text-gray-900">Popup Window</h3>
-                </div>
-
-                <div class="ml-10 mb-3">
-                    <div class="text-sm text-gray-600 mb-2">Masked <span id="typeLabel">Email</span></div>
-                    <div class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 font-mono text-sm text-gray-800"
-                        id="maskedValue"></div>
-                </div>
-
-                <div class="ml-10">
-                    <div class="text-sm text-gray-600 mb-2">HTML with Popup</div>
-                    <div class="bg-gray-900 rounded-xl p-4 relative">
-                        <button
-                            class="copy-code-btn absolute top-3 right-3 bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded transition"
-                            data-target="popup-code">
-                            Copy →
-                        </button>
-                        <pre class="text-sm text-gray-100 whitespace-pre-wrap break-words leading-relaxed pr-16 pt-1"><code id="popup-code"></code></pre>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Download Button -->
-            <button id="downloadBtn"
-                class="w-full bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300 flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Download
-            </button>
-        </div>
-
-        <!-- Delete Token -->
-        <div id="deleteSection" class="hidden bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-8">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Revoking This Link</h2>
-            <p class="text-sm text-gray-600 mb-4">
-                Your link does not expire. If you ever need to take it offline, you can do so with the delete token
-                below. Save it now &mdash; it is shown only once and cannot be recovered afterwards. It is also
-                included in the downloaded file above.
-            </p>
-            <p class="text-sm text-gray-600 mb-4">
-                To delete the link later, go to <a href="/revoke.html"
-                    class="text-brand font-medium hover:underline">antiscrape.xyz/revoke</a> and enter your link and
-                this token.
-            </p>
-            <div class="flex flex-col md:flex-row gap-3 mb-4">
-                <div
-                    class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 font-mono text-sm text-gray-800 break-all flex items-center">
-                    <span id="deleteTokenDisplay"></span>
-                </div>
-                <button id="copyDeleteTokenBtn"
-                    class="bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300 whitespace-nowrap">
-                    Copy Token
-                </button>
-            </div>
-            <button id="deleteLinkBtn"
-                class="text-sm text-red-600 hover:text-red-700 font-semibold hover:underline disabled:opacity-50">
-                Delete this link permanently
-            </button>
-            <p id="deleteStatus" class="text-sm text-gray-600 mt-2"></p>
-        </div>
-
-        <div class="text-center">
-            <a href="/" class="text-gray-500 hover:text-gray-900 font-medium transition">Create Another Link</a>
-        </div>
-
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 py-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
-                <div class="flex items-center gap-6 text-sm">
-                    <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
-                    <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
-                    <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
-                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
-                </div>
-                <div class="text-sm text-gray-500">
-                    Powered by <a href="https://elandio.com" target="_blank" 
-                        class="text-brand hover:text-brand-dark font-semibold transition">Elandio</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Site Logic -->
-    <script src="/site.js?v=2"></script>
-
+<body class="plainpage">
+<header class="top">
+<div class="rose" aria-hidden="true"><img src="/assets/shield-white.svg" alt=""></div>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="/"><img src="/assets/logo-white.svg" alt="AntiScrape home" width="1326" height="303"></a>
+  <a class="far" href="/mailhider/">Hide an email</a>
+  <a class="far" href="/phonehider/">Hide a phone number</a>
+  <a href="/#how">How it works</a>
+  <a class="far" href="/revoke">Delete a link</a>
+</nav>
+  <div class="intro">
+    <h1>Your link is ready</h1>
+    <p>Copy it, embed it, and save your delete token before you leave.</p>
+  </div>
+</header>
+<main class="sheets" id="successPage">
+  <section class="sheet wide">
+    <h2>Your link</h2>
+    <p class="linkout" id="generatedLink"></p>
+    <div class="row"><button class="btn" id="copyLinkBtn">Copy link</button><a class="btn line" id="testLinkBtn" href="/" target="_blank" rel="noopener">Try it</a></div>
+  </section>
+  <section class="sheet">
+    <h2>Put it on your page</h2>
+    <div class="snip"><h3>Plain text</h3><button class="plain" data-copy="plainCode">Copy</button><pre><code id="plainCode"></code></pre></div>
+    <div class="snip"><h3>HTML link</h3><button class="plain" data-copy="htmlCode">Copy</button><pre><code id="htmlCode"></code></pre></div>
+    <p class="small">The pop-up version shows <span id="maskedValue"></span> as the link text and opens in a small window.</p>
+    <div class="snip"><h3>HTML pop-up</h3><button class="plain" data-copy="popupCode">Copy</button><pre><code id="popupCode"></code></pre></div>
+  </section>
+  <section class="sheet" id="deleteSection" hidden>
+    <h2>Save your delete token</h2>
+    <p>This is the only way to take the link down yourself. It&rsquo;s shown once, and we can&rsquo;t recover it for you.</p>
+    <p class="secret" id="deleteTokenDisplay"></p>
+    <div class="row"><button class="btn line" data-copy="deleteTokenDisplay">Copy token</button></div>
+    <p>To delete the link later, go to <a href="/revoke">antiscrape.xyz/revoke</a> and enter your link and this token.</p>
+    <button class="plain danger" id="deleteLinkBtn">Delete this link now</button>
+    <p id="deleteStatus" role="status"></p>
+  </section>
+  <section class="sheet wide">
+    <h2>Keep a backup</h2>
+    <p>One text file with your link, your delete token and the embed codes. It also contains the contact detail you hid, so store it somewhere private.</p>
+    <div class="row"><button class="btn" id="downloadBtn">Download backup file</button><a class="btn line" href="/">Make another link</a></div>
+  </section>
+</main>
+<footer class="slim">
+  <span>Made by <a href="https://elandio.com">Elandio</a></span>
+  <a href="/mailhider/">Hide an email</a><a href="/phonehider/">Hide a phone number</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/elandio-com/AntiScrape">Source</a>
+</footer>
 </body>
-
 </html>

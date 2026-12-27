@@ -1,179 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Us - AntiScrape</title>
-
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Contact the AntiScrape team. We value your feedback and questions.">
-    <meta name="robots" content="noindex, nofollow">
-
-    <!-- TailwindCSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap"
-        rel="stylesheet">
-    <link rel="icon" href="/favicon.png" type="image/png">
-    <link rel="icon" href="/favicon.svg" type="svg+xml">
-
-    <!-- Tailwind Config -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'brand': '#6366f1',
-                        'brand-dark': '#4f46e5',
-                    },
-                    fontFamily: {
-                        'sans': ['Inter', 'sans-serif'],
-                        'display': ['Playfair Display', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        h1,
-        h2,
-        h3 {
-            font-family: 'Playfair Display', serif;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | AntiScrape</title>
+  <meta name="description" content="Contact the AntiScrape team.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f4a3f">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/foil.js?v=3" defer></script>
+  <script src="/site.js?v=3" defer></script>
 </head>
-
-<body class="bg-gray-50 flex flex-col min-h-screen">
-
-    <!-- Navigation -->
-    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 p-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-            <div class="flex items-center justify-between">
-                
-                <a href="/" class="text-2xl font-bold font-display text-gray-900 tracking-tight">
-                    <img src="assets/logo.svg" alt="AntiScrape Logo" class="h-12 w-auto -mt-6 -mb-6">
-                </a>
-                <!-- Desktop Navigation -->
-                <div class="hidden md:flex gap-6">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-brand font-semibold">Contact</a>
-                </div>
-
-                <!-- Mobile Hamburger Button -->
-                <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 hover:text-brand focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Mobile Menu -->
-            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-                <div class="flex flex-col gap-4">
-                    <a href="/" class="text-gray-600 hover:text-brand font-medium transition">Home</a>
-                    <a href="/mailhider/" class="text-gray-600 hover:text-brand font-medium transition">MailHider</a>
-                    <a href="/phonehider/" class="text-gray-600 hover:text-brand font-medium transition">PhoneHider</a>
-                    <a href="/contact.html" class="text-brand font-semibold">Contact</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="flex-grow max-w-2xl mx-auto px-6 py-12 w-full">
-        <div class="text-center mb-10">
-            <h1 class="text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-                Contact Us
-            </h1>
-            <p class="text-lg text-gray-600">
-                Have questions or feedback? We'd love to hear from you.
-            </p>
-        </div>
-
-        
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Email us</h2>
-            <p class="text-gray-600 mb-5">
-                Our address is protected with AntiScrape itself &mdash; complete the check and it will be revealed.
-                Yes, we use our own product.
-            </p>
-            <a href="/u/IzYHjc"
-                class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-brand/30">
-                Reveal our email address
-            </a>
-            <p class="text-sm text-gray-500 mt-4">
-                Please use this for anything involving personal data &mdash; removing a link, a lost delete token, or a
-                privacy request. Include the link URL so we can find the right record.
-            </p>
-        </div>
-
-        <!-- Bugs and features -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm mb-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Bugs and feature requests</h2>
-            <p class="text-gray-600 mb-5">
-                AntiScrape is open source. Bug reports and ideas are welcome in the issue tracker, where everyone can
-                follow along.
-            </p>
-            <a href="https://github.com/elandio-com/AntiScrape/issues" target="_blank" rel="noopener"
-                class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300">
-                Open an issue on GitHub
-            </a>
-        </div>
-
-        <!-- Security -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
-            <h2 class="text-xl font-bold text-gray-900 mb-2">Security reports</h2>
-            <p class="text-gray-600 mb-5">
-                Please don't file a public issue for a vulnerability. Use GitHub's private reporting, or email us using
-                the link above. We'll confirm receipt and keep you posted on the fix.
-            </p>
-            <a href="https://github.com/elandio-com/AntiScrape/security/advisories/new" target="_blank" rel="noopener"
-                class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 px-6 rounded-xl transition-all border border-gray-300">
-                Report privately
-            </a>
-        </div>
-
-    </div>
-
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 py-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-sm text-gray-600">© 2026 Elandio. All rights reserved.</div>
-                <div class="flex items-center gap-6 text-sm">
-                    <a href="/terms.html" class="hover:text-brand font-medium transition">Terms</a>
-                    <a href="/privacy.html" class="hover:text-brand font-medium transition">Privacy</a>
-                    <a href="/contact.html" class="hover:text-brand font-medium transition">Contact</a>
-                    <a href="https://github.com/elandio-com/AntiScrape" target="_blank" rel="noopener" class="hover:text-brand font-medium transition">Source</a>
-                </div>
-                <div class="text-sm text-gray-500">
-                    Powered by <a href="https://elandio.com" target="_blank" 
-                        class="text-brand hover:text-brand-dark font-semibold transition">Elandio</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Mobile Menu Toggle Script -->
-    <script>
-        document.getElementById('mobileMenuBtn').addEventListener('click', function () {
-            const mobileMenu = document.getElementById('mobileMenu');
-            mobileMenu.classList.toggle('hidden');
-        });
-    </script>
+<body class="plainpage">
+<header class="top">
+<div class="rose" aria-hidden="true"><img src="/assets/shield-white.svg" alt=""></div>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="/"><img src="/assets/logo-white.svg" alt="AntiScrape home" width="1326" height="303"></a>
+  <a class="far" href="/mailhider/">Hide an email</a>
+  <a class="far" href="/phonehider/">Hide a phone number</a>
+  <a href="/#how">How it works</a>
+  <a class="far" href="/revoke">Delete a link</a>
+</nav>
+  <div class="intro">
+    <h1>Contact us</h1>
+    <p>Questions, feedback or a link you need removed.</p>
+  </div>
+</header>
+<main class="sheets">
+  <section class="sheet wide">
+    <h2>Email us</h2>
+    <p>Our address is hidden with AntiScrape too. Complete the check and you&rsquo;ll see it.</p>
+    <p>Please use email for anything involving personal data, such as removing a link, a lost delete token or a privacy request. Include the link URL so we can find the right record.</p>
+    <a class="btn" href="/u/IzYHjc">Show our email address</a>
+  </section>
+  <section class="sheet">
+    <h2>Bugs and feature requests</h2>
+    <p>AntiScrape is open source. Bug reports and ideas are welcome in the issue tracker, where everyone can follow along.</p>
+    <a class="btn line" href="https://github.com/elandio-com/AntiScrape/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>
+  </section>
+  <section class="sheet">
+    <h2>Security reports</h2>
+    <p>Please don&rsquo;t file a public issue for a vulnerability. Use GitHub&rsquo;s private reporting, or email us. We&rsquo;ll confirm receipt and keep you posted on the fix.</p>
+    <a class="btn line" href="https://github.com/elandio-com/AntiScrape/security/advisories/new" target="_blank" rel="noopener">Report privately</a>
+  </section>
+</main>
+<footer class="slim">
+  <span>Made by <a href="https://elandio.com">Elandio</a></span>
+  <a href="/mailhider/">Hide an email</a><a href="/phonehider/">Hide a phone number</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a><a href="https://github.com/elandio-com/AntiScrape">Source</a>
+</footer>
 </body>
-
 </html>
